@@ -20,5 +20,5 @@
 08. [x] 2a5c910 As a user, I want measuring, unavailable, and invalid states shown explicitly in the summary and detail cards so that missing data is never mistaken for zero. Requires: #02, #03, #04
 09. [x] a3f9b2c As a user, I want polling active while any monitor's Control Center is open, stopped after the last closes, and disabled in smoke mode so that telemetry stays current without continuous background polling. Requires: #01
 10. [ ] As an Intel GPU user, I want available GPU utilization and frequency shown per GT so that I can inspect accelerator activity. Requires: #01, #09
-11. [ ] As an Intel NPU user, I want available NPU utilization, frequency, and memory readings so that I can inspect NPU activity. Requires: #01, #09
+11. [~] As an Intel NPU user, I want available NPU utilization, frequency, and memory readings so that I can inspect NPU activity. Requires: #01, #09
 12. [ ] As a user diagnosing thermal issues, I want clearly labeled CPU/GPU temperatures when exposed so that I can inspect available thermal readings. Requires: #01, #09
