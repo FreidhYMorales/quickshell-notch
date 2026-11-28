@@ -35,3 +35,4 @@ Risk: item 3 (SysInfo NPU status/data contract consumed by the resource view), i
 - L1 request: sigamos
 - Scope clarification: NPU utilization, frequency, and memory are shown only in the detailed resource view; the compact summary remains unchanged.
 - Fresh restart from `main` on `story/11-intel-npu-telemetry-verified`. Tests will assert rendered text and keyboard behavior, not QML child positions.
+- Cycle 1 — `tests/sysStats.test.mjs` (unit): red, `TypeError: SysStats.npuPercent is not a function`; green, 19 tests passed. Triangulated non-trivial 30%, valid zero, 100%, missing/reset samples, over-interval delta, and non-positive elapsed time. Commits: `2528ff2` test, `0936877` implementation.
