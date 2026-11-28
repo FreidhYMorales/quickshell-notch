@@ -50,6 +50,25 @@ NotchSurface {
         }
     }
 
+    component NpuDetailRow: Row {
+        required property string label
+        required property string value
+        spacing: Layout.ccGap
+
+        Text {
+            text: parent.label
+            color: root.scheme.muted
+            font.family: Fonts.family
+            font.pixelSize: Fonts.body
+        }
+        Text {
+            text: parent.value
+            color: root.scheme.onSurface
+            font.family: Fonts.family
+            font.pixelSize: Fonts.body
+        }
+    }
+
     readonly property var scheme: Colours.paletteFor(screen)
     // Defaults to the live service; tests can provide deterministic readings.
     property var resourceStats: SysInfo
@@ -716,6 +735,23 @@ NotchSurface {
                 ResourceDetailRow {
                     label: Strings.resourcesLoadAverage
                     value: root.resourceStats.loadAverageStatus && root.resourceStats.loadAverageStatus !== "available" ? root.detailStatus(root.resourceStats.loadAverageStatus) : root.resourceStats.loadAverage && Number.isFinite(root.resourceStats.loadAverage.one) && Number.isFinite(root.resourceStats.loadAverage.five) && Number.isFinite(root.resourceStats.loadAverage.fifteen) ? Number(root.resourceStats.loadAverage.one).toFixed(2) + " · " + Number(root.resourceStats.loadAverage.five).toFixed(2) + " · " + Number(root.resourceStats.loadAverage.fifteen).toFixed(2) : root.detailStatus(root.resourceStats.loadAverageStatus || "invalid")
+                }
+
+                NpuDetailRow {
+                    label: Strings.resourcesNpuLabels[0]
+                    value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.utilization, root.resourceStats.npuStats ? root.resourceStats.npuStats.status : "unavailable", value => Math.round(value) + "%")
+                }
+                NpuDetailRow {
+                    label: Strings.resourcesNpuLabels[1]
+                    value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.currentFrequencyMHz, root.resourceStats.npuStats ? root.resourceStats.npuStats.currentFrequencyStatus : "unavailable", value => value + " MHz")
+                }
+                NpuDetailRow {
+                    label: Strings.resourcesNpuLabels[2]
+                    value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.maxFrequencyMHz, root.resourceStats.npuStats ? root.resourceStats.npuStats.maxFrequencyStatus : "unavailable", value => value + " MHz")
+                }
+                NpuDetailRow {
+                    label: Strings.resourcesNpuLabels[3]
+                    value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.memoryUtilization, root.resourceStats.npuStats ? root.resourceStats.npuStats.memoryUtilizationStatus : "unavailable", value => value + "%")
                 }
             }
         }
