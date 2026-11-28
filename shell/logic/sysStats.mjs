@@ -57,6 +57,18 @@ export function cpuPercent(prev, next) {
   return Math.round((1 - idle / total) * 100);
 }
 
+// Intel NPU busy time in microseconds, normalized by elapsed microseconds.
+export function npuPercent(previousBusyUs, currentBusyUs, elapsedUs) {
+  if (
+    !Number.isSafeInteger(previousBusyUs) || previousBusyUs < 0 ||
+    !Number.isSafeInteger(currentBusyUs) || currentBusyUs < previousBusyUs ||
+    !Number.isSafeInteger(elapsedUs) || elapsedUs <= 0
+  ) return null;
+  const busyUs = currentBusyUs - previousBusyUs;
+  if (busyUs > elapsedUs) return null;
+  return Math.round(busyUs / elapsedUs * 100);
+}
+
 function kbField(text, name) {
   const match = new RegExp("^" + name + ":\\s+(\\d+)", "m").exec(text);
   return match ? Number(match[1]) : null;
