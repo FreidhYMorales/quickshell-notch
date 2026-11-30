@@ -210,7 +210,8 @@ Singleton {
         onLoaded: {
             if (!root.resourcePollingActive)
                 return;
-            const value = Number(text().trim());
+            const raw = text().trim();
+            const value = raw === "" ? NaN : Number(raw);
             root.npuMemoryUtilization = Number.isSafeInteger(value) && value >= 0 && value <= 100 ? value : null;
             root.npuMemoryUtilizationStatus = SysStats.resourceReadingStatus({
                 sourceAvailable: true,
