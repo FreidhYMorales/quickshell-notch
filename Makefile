@@ -9,6 +9,8 @@ THEME_PROBES := $(wildcard tests/qml/theme-*.mjs)
 # Probes that open the launcher and press keys need the keyboard to
 # themselves, so they cannot share the parallel theme run.
 THEME_KEYS := tests/qml/theme-back.mjs tests/qml/theme-keys.mjs tests/qml/theme-switch.mjs
+NPU_PROBES := tests/qml/controlcenter-npu-*.mjs
+CONTROLCENTER_PROBES := $(wildcard tests/qml/controlcenter-*.mjs)
 # Deployment tree for the greetd greeter; the file list lives in greetd/tree.txt.
 GREETER_DEST ?= /usr/local/share/quickshell-notch-greetd
 
@@ -76,7 +78,9 @@ qml-test:
 	NOTCH_CC_URL="file://$(CURDIR)/shell/notches/controlcenter" NOTCH_SMOKE=1 QT_QPA_PLATFORM=wayland QS_DISABLE_CRASH_HANDLER=1 timeout 15 qs -p tests/qml/controlcenter-resource-pointer.qml
 	NOTCH_CC_URL="file://$(CURDIR)/shell/notches/controlcenter" NOTCH_SMOKE=1 QT_QPA_PLATFORM=wayland QS_DISABLE_CRASH_HANDLER=1 timeout 15 qs -p tests/qml/controlcenter-resource-focus.qml
 	NOTCH_CC_URL="file://$(CURDIR)/shell/notches/controlcenter" NOTCH_SMOKE=1 QT_QPA_PLATFORM=wayland QS_DISABLE_CRASH_HANDLER=1 timeout 15 qs -p tests/qml/controlcenter-resource-status-summary.qml
-	node --test tests/qml/wallpaper-*.mjs tests/qml/caffeine-*.mjs tests/qml/idle-*.mjs tests/qml/sleep-*.mjs tests/qml/controlcenter-*.mjs tests/qml/expanded-*.mjs tests/qml/workspaces-*.mjs $(filter-out $(THEME_KEYS),$(THEME_PROBES))
+	node --test tests/qml/wallpaper-*.mjs tests/qml/caffeine-*.mjs tests/qml/idle-*.mjs tests/qml/sleep-*.mjs $(filter-out tests/qml/controlcenter-npu-%.mjs,$(CONTROLCENTER_PROBES)) tests/qml/expanded-*.mjs tests/qml/workspaces-*.mjs $(filter-out $(THEME_KEYS),$(THEME_PROBES))
+	# Serial: NPU fixture probes launch separate QML surfaces alongside keyboard probes.
+	node --test --test-concurrency=1 tests/qml/controlcenter-npu-*.mjs
 	# Serial: lock screen probes take the keyboard.
 	node --test --test-concurrency=1 tests/qml/lock-*.mjs
 	# Serial: polkit probes can take the exclusive keyboard.
