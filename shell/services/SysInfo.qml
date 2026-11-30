@@ -30,11 +30,20 @@ Singleton {
     property var lastDiskSampleTime: null
     property string lastNetworkStats: ""
     property var lastNetworkSampleTime: null
+    property var npuUtilization: null
+    property string npuStatus: "measuring"
+    property var lastNpuBusyTimeUs: null
+    property var lastNpuSampleTime: null
+    readonly property var npuStats: ({
+            status: root.npuStatus,
+            utilization: root.npuUtilization
+        })
     property var openControlCenters: ({})
     readonly property string statPath: Quickshell.env("NOTCH_SYSINFO_STAT") || "/proc/stat"
     readonly property string mountInfoPath: Quickshell.env("NOTCH_SYSINFO_MOUNTINFO") || "/proc/self/mountinfo"
     readonly property string diskStatsPath: Quickshell.env("NOTCH_SYSINFO_DISKSTATS") || "/proc/diskstats"
     readonly property string networkStatsPath: Quickshell.env("NOTCH_SYSINFO_NETDEV") || "/proc/net/dev"
+    readonly property string npuBusyTimePath: Quickshell.env("NOTCH_SYSINFO_NPU_BUSY_TIME") || "/sys/class/accel/accel0/device/npu_busy_time_us"
     property string logicalCpuCountStatus: "measuring"
     property string loadAverageStatus: "measuring"
     property string memoryDetailsStatus: "measuring"
@@ -61,11 +70,17 @@ Singleton {
             root.networkActivityStatus = "measuring";
             root.lastNetworkStats = "";
             root.lastNetworkSampleTime = null;
+            root.npuUtilization = null;
+            root.npuStatus = "measuring";
+            root.lastNpuBusyTimeUs = null;
+            root.lastNpuSampleTime = null;
         } else if (!open && Object.keys(monitors).length === 0) {
             root.lastDiskStats = null;
             root.lastDiskSampleTime = null;
             root.lastNetworkStats = "";
             root.lastNetworkSampleTime = null;
+            root.lastNpuBusyTimeUs = null;
+            root.lastNpuSampleTime = null;
         }
     }
 
@@ -78,6 +93,49 @@ Singleton {
             stat.reload();
             meminfo.reload();
             loadavg.reload();
+            npuBusyTime.reload();
+        }
+    }
+
+    FileView {
+        id: npuBusyTime
+
+        path: root.resourcePollingActive ? root.npuBusyTimePath : ""
+        onLoaded: {
+            if (!root.resourcePollingActive)
+                return;
+            const current = Number(text().trim());
+            if (!Number.isSafeInteger(current) || current < 0) {
+                root.npuUtilization = null;
+                root.npuStatus = "invalid";
+                root.lastNpuBusyTimeUs = null;
+                root.lastNpuSampleTime = null;
+                return;
+            }
+            const now = Date.now();
+            if (root.lastNpuBusyTimeUs === null) {
+                root.lastNpuBusyTimeUs = current;
+                root.lastNpuSampleTime = now;
+                root.npuUtilization = null;
+                root.npuStatus = "measuring";
+                return;
+            }
+            root.npuUtilization = SysStats.npuPercent(root.lastNpuBusyTimeUs, current, (now - root.lastNpuSampleTime) * 1000);
+            root.npuStatus = SysStats.resourceReadingStatus({
+                sourceAvailable: true,
+                readingValid: root.npuUtilization !== null,
+                sampleReady: true
+            });
+            root.lastNpuBusyTimeUs = current;
+            root.lastNpuSampleTime = now;
+        }
+        onLoadFailed: {
+            if (!root.resourcePollingActive)
+                return;
+            root.npuUtilization = null;
+            root.npuStatus = "unavailable";
+            root.lastNpuBusyTimeUs = null;
+            root.lastNpuSampleTime = null;
         }
     }
 
