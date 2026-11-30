@@ -38,13 +38,17 @@ Singleton {
     property string npuCurrentFrequencyStatus: "measuring"
     property var npuMaxFrequencyMHz: null
     property string npuMaxFrequencyStatus: "measuring"
+    property var npuMemoryUtilization: null
+    property string npuMemoryUtilizationStatus: "measuring"
     readonly property var npuStats: ({
             status: root.npuStatus,
             utilization: root.npuUtilization,
             currentFrequencyMHz: root.npuCurrentFrequencyMHz,
             currentFrequencyStatus: root.npuCurrentFrequencyStatus,
             maxFrequencyMHz: root.npuMaxFrequencyMHz,
-            maxFrequencyStatus: root.npuMaxFrequencyStatus
+            maxFrequencyStatus: root.npuMaxFrequencyStatus,
+            memoryUtilization: root.npuMemoryUtilization,
+            memoryUtilizationStatus: root.npuMemoryUtilizationStatus
         })
     property var openControlCenters: ({})
     readonly property string statPath: Quickshell.env("NOTCH_SYSINFO_STAT") || "/proc/stat"
@@ -54,6 +58,7 @@ Singleton {
     readonly property string npuBusyTimePath: Quickshell.env("NOTCH_SYSINFO_NPU_BUSY_TIME") || "/sys/class/accel/accel0/device/npu_busy_time_us"
     readonly property string npuCurrentFrequencyPath: Quickshell.env("NOTCH_SYSINFO_NPU_CURRENT_FREQUENCY") || "/sys/class/accel/accel0/device/npu_current_frequency_mhz"
     readonly property string npuMaxFrequencyPath: Quickshell.env("NOTCH_SYSINFO_NPU_MAX_FREQUENCY") || "/sys/class/accel/accel0/device/npu_max_frequency_mhz"
+    readonly property string npuMemoryUtilizationPath: Quickshell.env("NOTCH_SYSINFO_NPU_MEMORY_UTILIZATION") || "/sys/class/accel/accel0/device/npu_memory_utilization"
     property string logicalCpuCountStatus: "measuring"
     property string loadAverageStatus: "measuring"
     property string memoryDetailsStatus: "measuring"
@@ -106,6 +111,7 @@ Singleton {
             npuBusyTime.reload();
             npuCurrentFrequency.reload();
             npuMaxFrequency.reload();
+            npuMemoryUtilization.reload();
         }
     }
 
@@ -194,6 +200,29 @@ Singleton {
                 return;
             root.npuMaxFrequencyMHz = null;
             root.npuMaxFrequencyStatus = "unavailable";
+        }
+    }
+
+    FileView {
+        id: npuMemoryUtilization
+
+        path: root.resourcePollingActive ? root.npuMemoryUtilizationPath : ""
+        onLoaded: {
+            if (!root.resourcePollingActive)
+                return;
+            const value = Number(text().trim());
+            root.npuMemoryUtilization = Number.isSafeInteger(value) && value >= 0 && value <= 100 ? value : null;
+            root.npuMemoryUtilizationStatus = SysStats.resourceReadingStatus({
+                sourceAvailable: true,
+                readingValid: root.npuMemoryUtilization !== null,
+                sampleReady: true
+            });
+        }
+        onLoadFailed: {
+            if (!root.resourcePollingActive)
+                return;
+            root.npuMemoryUtilization = null;
+            root.npuMemoryUtilizationStatus = "unavailable";
         }
     }
 
