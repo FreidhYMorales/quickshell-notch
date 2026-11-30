@@ -34,9 +34,13 @@ Singleton {
     property string npuStatus: "measuring"
     property var lastNpuBusyTimeUs: null
     property var lastNpuSampleTime: null
+    property var npuCurrentFrequencyMHz: null
+    property string npuCurrentFrequencyStatus: "measuring"
     readonly property var npuStats: ({
             status: root.npuStatus,
-            utilization: root.npuUtilization
+            utilization: root.npuUtilization,
+            currentFrequencyMHz: root.npuCurrentFrequencyMHz,
+            currentFrequencyStatus: root.npuCurrentFrequencyStatus
         })
     property var openControlCenters: ({})
     readonly property string statPath: Quickshell.env("NOTCH_SYSINFO_STAT") || "/proc/stat"
@@ -44,6 +48,7 @@ Singleton {
     readonly property string diskStatsPath: Quickshell.env("NOTCH_SYSINFO_DISKSTATS") || "/proc/diskstats"
     readonly property string networkStatsPath: Quickshell.env("NOTCH_SYSINFO_NETDEV") || "/proc/net/dev"
     readonly property string npuBusyTimePath: Quickshell.env("NOTCH_SYSINFO_NPU_BUSY_TIME") || "/sys/class/accel/accel0/device/npu_busy_time_us"
+    readonly property string npuCurrentFrequencyPath: Quickshell.env("NOTCH_SYSINFO_NPU_CURRENT_FREQUENCY") || "/sys/class/accel/accel0/device/npu_current_frequency_mhz"
     property string logicalCpuCountStatus: "measuring"
     property string loadAverageStatus: "measuring"
     property string memoryDetailsStatus: "measuring"
@@ -94,6 +99,7 @@ Singleton {
             meminfo.reload();
             loadavg.reload();
             npuBusyTime.reload();
+            npuCurrentFrequency.reload();
         }
     }
 
@@ -136,6 +142,29 @@ Singleton {
             root.npuStatus = "unavailable";
             root.lastNpuBusyTimeUs = null;
             root.lastNpuSampleTime = null;
+        }
+    }
+
+    FileView {
+        id: npuCurrentFrequency
+
+        path: root.resourcePollingActive ? root.npuCurrentFrequencyPath : ""
+        onLoaded: {
+            if (!root.resourcePollingActive)
+                return;
+            const value = Number(text().trim());
+            root.npuCurrentFrequencyMHz = Number.isSafeInteger(value) && value > 0 ? value : null;
+            root.npuCurrentFrequencyStatus = SysStats.resourceReadingStatus({
+                sourceAvailable: true,
+                readingValid: root.npuCurrentFrequencyMHz !== null,
+                sampleReady: true
+            });
+        }
+        onLoadFailed: {
+            if (!root.resourcePollingActive)
+                return;
+            root.npuCurrentFrequencyMHz = null;
+            root.npuCurrentFrequencyStatus = "unavailable";
         }
     }
 
