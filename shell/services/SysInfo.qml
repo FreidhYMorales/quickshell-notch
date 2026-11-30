@@ -122,7 +122,8 @@ Singleton {
         onLoaded: {
             if (!root.resourcePollingActive)
                 return;
-            const current = Number(text().trim());
+            const raw = text().trim();
+            const current = raw === "" ? NaN : Number(raw);
             if (!Number.isSafeInteger(current) || current < 0) {
                 root.npuUtilization = null;
                 root.npuStatus = "invalid";
