@@ -36,11 +36,15 @@ Singleton {
     property var lastNpuSampleTime: null
     property var npuCurrentFrequencyMHz: null
     property string npuCurrentFrequencyStatus: "measuring"
+    property var npuMaxFrequencyMHz: null
+    property string npuMaxFrequencyStatus: "measuring"
     readonly property var npuStats: ({
             status: root.npuStatus,
             utilization: root.npuUtilization,
             currentFrequencyMHz: root.npuCurrentFrequencyMHz,
-            currentFrequencyStatus: root.npuCurrentFrequencyStatus
+            currentFrequencyStatus: root.npuCurrentFrequencyStatus,
+            maxFrequencyMHz: root.npuMaxFrequencyMHz,
+            maxFrequencyStatus: root.npuMaxFrequencyStatus
         })
     property var openControlCenters: ({})
     readonly property string statPath: Quickshell.env("NOTCH_SYSINFO_STAT") || "/proc/stat"
@@ -49,6 +53,7 @@ Singleton {
     readonly property string networkStatsPath: Quickshell.env("NOTCH_SYSINFO_NETDEV") || "/proc/net/dev"
     readonly property string npuBusyTimePath: Quickshell.env("NOTCH_SYSINFO_NPU_BUSY_TIME") || "/sys/class/accel/accel0/device/npu_busy_time_us"
     readonly property string npuCurrentFrequencyPath: Quickshell.env("NOTCH_SYSINFO_NPU_CURRENT_FREQUENCY") || "/sys/class/accel/accel0/device/npu_current_frequency_mhz"
+    readonly property string npuMaxFrequencyPath: Quickshell.env("NOTCH_SYSINFO_NPU_MAX_FREQUENCY") || "/sys/class/accel/accel0/device/npu_max_frequency_mhz"
     property string logicalCpuCountStatus: "measuring"
     property string loadAverageStatus: "measuring"
     property string memoryDetailsStatus: "measuring"
@@ -100,6 +105,7 @@ Singleton {
             loadavg.reload();
             npuBusyTime.reload();
             npuCurrentFrequency.reload();
+            npuMaxFrequency.reload();
         }
     }
 
@@ -165,6 +171,29 @@ Singleton {
                 return;
             root.npuCurrentFrequencyMHz = null;
             root.npuCurrentFrequencyStatus = "unavailable";
+        }
+    }
+
+    FileView {
+        id: npuMaxFrequency
+
+        path: root.resourcePollingActive ? root.npuMaxFrequencyPath : ""
+        onLoaded: {
+            if (!root.resourcePollingActive)
+                return;
+            const value = Number(text().trim());
+            root.npuMaxFrequencyMHz = Number.isSafeInteger(value) && value > 0 ? value : null;
+            root.npuMaxFrequencyStatus = SysStats.resourceReadingStatus({
+                sourceAvailable: true,
+                readingValid: root.npuMaxFrequencyMHz !== null,
+                sampleReady: true
+            });
+        }
+        onLoadFailed: {
+            if (!root.resourcePollingActive)
+                return;
+            root.npuMaxFrequencyMHz = null;
+            root.npuMaxFrequencyStatus = "unavailable";
         }
     }
 
