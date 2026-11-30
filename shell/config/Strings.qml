@@ -31,6 +31,7 @@ Singleton {
     readonly property string resourcesInvalid: "Invalid reading"
     readonly property string resourcesLogicalCpus: "Logical CPUs"
     readonly property string resourcesLoadAverage: "Load avg 1/5/15 min"
+    readonly property var resourcesNpuLabels: ["NPU utilization", "NPU current frequency", "NPU maximum frequency", "NPU memory utilization"]
     readonly property var resourcesMemoryLabels: ["Memory used / total", "Available memory", "Swap used / total"]
     readonly property string wallpaperTitle: "Wallpaper"
     readonly property string wallpaperEmpty: "No wallpapers found"

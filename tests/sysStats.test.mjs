@@ -98,6 +98,20 @@ test("cpuPercent returns null without two usable samples", () => {
   assert.equal(cpuPercent(a, { idle: 5, total: 90 }), null);
 });
 
+test("NPU utilization is busy time as a share of elapsed time", () => {
+  assert.equal(SysStats.npuPercent(1000, 2500, 5000), 30);
+  assert.equal(SysStats.npuPercent(1000, 1000, 5000), 0);
+  assert.equal(SysStats.npuPercent(1000, 6000, 5000), 100);
+});
+
+test("NPU utilization rejects missing, reset, and over-interval samples", () => {
+  assert.equal(SysStats.npuPercent(null, 1000, 5000), null);
+  assert.equal(SysStats.npuPercent(1000, null, 5000), null);
+  assert.equal(SysStats.npuPercent(2500, 1000, 5000), null);
+  assert.equal(SysStats.npuPercent(1000, 6001, 5000), null);
+  assert.equal(SysStats.npuPercent(1000, 1500, 0), null);
+});
+
 test("parseRam is used memory as a rounded percentage", () => {
   assert.equal(parseRam(MEMINFO), 75);
   assert.equal(
