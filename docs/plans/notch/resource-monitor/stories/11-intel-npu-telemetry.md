@@ -6,9 +6,9 @@
 
 ## Acceptance criteria
 
-- [ ] Given the NPU activity source is available, when the detailed resource view has two valid samples, then it shows utilization derived from those readings; before that it shows `Measuring…`, an absent source shows `Unavailable`, malformed/reset readings show `Invalid reading`, and a valid zero remains numeric.
-- [ ] Given current/max frequency or memory-utilization readings are available, when I inspect the NPU details, then each available reading is clearly labeled and shown independently; an unavailable optional reading does not hide the others or utilization.
-- [ ] Given NPU telemetry is available, when I inspect the compact summary, then it remains unchanged and NPU readings appear only in the detailed resource view.
+- [x] Given the NPU activity source is available, when the detailed resource view has two valid samples, then it shows utilization derived from those readings; before that it shows `Measuring…`, an absent source shows `Unavailable`, malformed/reset readings show `Invalid reading`, and a valid zero remains numeric.
+- [x] Given current/max frequency or memory-utilization readings are available, when I inspect the NPU details, then each available reading is clearly labeled and shown independently; an unavailable optional reading does not hide the others or utilization.
+- [x] Given NPU telemetry is available, when I inspect the compact summary, then it remains unchanged and NPU readings appear only in the detailed resource view.
 
 ## Plan
 
@@ -45,3 +45,6 @@ Risk: item 3 (SysInfo NPU status/data contract consumed by the resource view), i
 - Recovery cycle 8 — `tests/qml/controlcenter-npu-empty-activity.mjs` (QML integration): red, an empty activity fixture did not display `Invalid reading`; green after the same empty-input validation for the busy-time counter. Commits: `ead0b42` test, `9a2d7f0` fix.
 - Regression probes — `tests/qml/controlcenter-npu-summary.mjs` confirms the compact summary retains CPU/RAM and excludes NPU rows/readings (`cad8272`); `tests/qml/controlcenter-resource-focus.qml` checks Tab traversal remains on the 13 existing cards and does not focus the NPU detail rows (`1416fd9`). Both passed without production changes.
 - Focused verification — serial NPU QML probes: 7/7 passed; `controlcenter-resource-focus.qml` passed when run alone.
+- Full verification — `make check` passed: 772 unit tests, all 8 serial NPU probes, and final smoke output `smoke: config loaded`.
+- High-risk verifier — PASS on `story/11-intel-npu-telemetry-recovery` at `e98bda872f59d64c6455dde5ae7d402eaf4d07a8`; all criteria, commit order, tamper checks, and assertions passed.
+- Risk: item 3 (SysInfo NPU status/data contract consumed by the resource view), item 4 (shared NPU counter baseline and polling state).
