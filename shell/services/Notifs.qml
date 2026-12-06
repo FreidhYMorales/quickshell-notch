@@ -26,8 +26,11 @@ Singleton {
     // Ids for shell-made notifications; negative so they never meet DBus ids.
     property int nextLocalId: -1
     readonly property bool currentCritical: current?.urgency === NotificationUrgency.Critical
-    // Do-not-disturb: normal toasts are muted (session only, starts off).
+    // Do-not-disturb: normal toasts are muted. The choice is kept in the state
+    // directory, so it survives restarts and reboots.
     property bool dnd: false
+    readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")
+    readonly property string dndPath: stateHome + "/quickshell-notch/dnd.json"
 
     // Something arrived since the last markSeen (drives the unread dot).
     property bool unread: false
@@ -147,8 +150,13 @@ Singleton {
     // Smoke runs share the session's runtime directory: they must never read
     // or overwrite the real saved history.
     Component.onCompleted: {
-        if (!Flags.smoke)
-            restore();
+        if (Flags.smoke)
+            return;
+        restore();
+        dndStore.reload();
+        dndStore.waitForJob();
+        if (dndStore.loaded)
+            dnd = NotifStore.parseDnd(dndStore.text());
     }
     onHistoryChanged: {
         if (!Flags.smoke)
@@ -189,6 +197,14 @@ Singleton {
         printErrors: false
         onSaved: storePrivatiser.running = true
         onSaveFailed: console.warn("Notifs: cannot save " + path)
+    }
+
+    FileView {
+        id: dndStore
+
+        path: root.dndPath
+        blockLoading: true
+        printErrors: false
     }
 
     Timer {

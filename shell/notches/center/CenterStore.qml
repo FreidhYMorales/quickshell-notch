@@ -344,10 +344,16 @@ Singleton {
         Notifs.post(Strings.batteryCriticalApp, Strings.batteryCriticalSummary, Strings.batteryCriticalBody.arg(Battery.percentage), Strings.batteryCriticalIcon);
     }
 
-    // Already fired before this store connected (shell start at <= critical).
+    // Already fired before this store connected (shell start at <= critical);
+    // a do-not-disturb choice restored at start is taken as it is now.
     Component.onCompleted: {
         if (!Battery.armed)
             postBatteryCritical();
+        if (Notifs.dnd)
+            dispatch({
+                type: "Dnd",
+                on: true
+            });
     }
 
     Connections {
