@@ -16,14 +16,21 @@ Singleton {
     readonly property string storeDir: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-notch"
     readonly property string storePath: storeDir + "/caffeine.json"
 
+    // Smoke runs share the session's runtime directory: they must never read
+    // or overwrite the real choice.
     Component.onCompleted: {
+        if (Flags.smoke)
+            return;
         store.reload();
         store.waitForJob();
         if (store.loaded)
             enabled = CaffeineStore.parseCaffeine(store.text());
     }
 
-    onEnabledChanged: storeDirMaker.running = true
+    onEnabledChanged: {
+        if (!Flags.smoke)
+            storeDirMaker.running = true;
+    }
 
     FileView {
         id: store
