@@ -83,6 +83,8 @@ qml-test:
 	node --test --test-concurrency=1 tests/qml/controlcenter-npu-*.mjs
 	# Serial: lock screen probes take the keyboard.
 	node --test --test-concurrency=1 tests/qml/lock-*.mjs
+	# Serial: each notifications probe runs a shell on its own private bus.
+	node --test --test-concurrency=1 tests/qml/notifs-*.mjs
 	# Serial: polkit probes can take the exclusive keyboard.
 	node --test --test-concurrency=1 tests/qml/polkit-*.mjs
 	# Serial: each launcher probe takes the exclusive keyboard.

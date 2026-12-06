@@ -8,6 +8,7 @@ import QtQuick
 import "../config"
 import "../logic/notifHistory.mjs" as NotifHistory
 import "../logic/notifQueue.mjs" as NotifQueue
+import "../logic/notifStore.mjs" as NotifStore
 
 // Owns the DBus notification server and the global toast queue. Every
 // notification is tracked so its actions and dismiss reach the app. The server
@@ -30,6 +31,10 @@ Singleton {
 
     // Something arrived since the last markSeen (drives the unread dot).
     property bool unread: false
+    // The history kept across shell restarts lives in the runtime directory:
+    // tmpfs, cleared on reboot, so notification content never reaches disk.
+    readonly property string storeDir: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-notch"
+    readonly property string storePath: storeDir + "/notifs.json"
 
     function toggleDnd() {
         dnd = !dnd;
@@ -122,6 +127,34 @@ Singleton {
         markSeen();
     }
 
+    // The saved history, restored as notifications the shell closes itself
+    // (the sending apps lost their link to it): no actions, local ids.
+    function restore() {
+        store.reload();
+        store.waitForJob();
+        if (!store.loaded)
+            return;
+        const restored = NotifStore.parseHistory(store.text(), nextLocalId);
+        nextLocalId = restored.nextLocalId;
+        for (const n of restored.history) {
+            const id = n.id;
+            n.actions = [];
+            n.dismiss = () => root.closed(id);
+        }
+        history = history.concat(restored.history);
+    }
+
+    // Smoke runs share the session's runtime directory: they must never read
+    // or overwrite the real saved history.
+    Component.onCompleted: {
+        if (!Flags.smoke)
+            restore();
+    }
+    onHistoryChanged: {
+        if (!Flags.smoke)
+            saveTimer.restart();
+    }
+
     function remember(notif) {
         history = NotifHistory.addToHistory(history, notif, Limits.historyCap);
     }
@@ -145,6 +178,47 @@ Singleton {
 
         function markSeen(): void {
             root.markSeen();
+        }
+    }
+
+    FileView {
+        id: store
+
+        path: root.storePath
+        blockLoading: true
+        printErrors: false
+        onSaved: storePrivatiser.running = true
+        onSaveFailed: console.warn("Notifs: cannot save " + path)
+    }
+
+    Timer {
+        id: saveTimer
+
+        interval: Timings.notifSave
+        onTriggered: storeDirMaker.running = true
+    }
+
+    // Notification content stays private to the user: the directory is
+    // closed to others (also when it already existed), and so is the file.
+    // No shell: the path comes from the environment.
+    Process {
+        id: storeDirMaker
+
+        command: ["install", "-d", "-m", "700", root.storeDir]
+        onExited: code => {
+            if (code !== 0)
+                return console.warn("Notifs: cannot create " + root.storeDir);
+            store.setText(JSON.stringify(NotifStore.serialiseHistory(root.history)));
+        }
+    }
+
+    Process {
+        id: storePrivatiser
+
+        command: ["chmod", "600", root.storePath]
+        onExited: code => {
+            if (code !== 0)
+                console.warn("Notifs: cannot restrict " + root.storePath);
         }
     }
 
