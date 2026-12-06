@@ -63,8 +63,11 @@ export function runNotifsProbe(probe, dir, extraEnv = {}, send = []) {
         QT_QPA_PLATFORM: "wayland",
         NO_COLOR: "1",
         XDG_RUNTIME_DIR: dir,
+        XDG_STATE_HOME: join(dir, "state"),
         WAYLAND_DISPLAY: wayland,
         NOTCH_SERVICES_URL: new URL("../../shell/services", import.meta.url)
+          .href,
+        NOTCH_CENTER_URL: new URL("../../shell/notches/center", import.meta.url)
           .href,
       },
       extraEnv,
@@ -88,4 +91,11 @@ export function probeLines(result, tag) {
 export function savedHistory(dir) {
   const file = join(dir, "quickshell-notch", "notifs.json");
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+
+// Saves a Do Not Disturb choice in the state directory the probe uses.
+export function saveDnd(dir, text) {
+  const notch = join(dir, "state", "quickshell-notch");
+  mkdirSync(notch, { recursive: true });
+  writeFileSync(join(notch, "dnd.json"), text);
 }
