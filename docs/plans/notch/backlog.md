@@ -65,7 +65,7 @@
 53. [x] 408e888 As a user, I want an app icon to fly between workspace slots when I move its window so that I can follow the move. Requires: #52
 54. [x] 4ed9f77 As a user, I want the SDDM greeter to compress into the central notch when I log in, and to expand back with clear feedback when the login fails or stalls, so that logging in feels like one continuous motion. Requires: #33
 55. [x] e46f14f As a user, I want the gap between the SDDM greeter and the notch shell to show my current wallpaper so that the login handoff does not flash the stale default image. Requires: #54
-56. [~] As a user, I want my notification history to survive a shell restart or crash so that I do not lose notifications I have not read yet. Requires: #21
+56. [x] c05d78c As a user, I want my notification history to survive a shell restart or crash so that I do not lose notifications I have not read yet. Requires: #21
 57. [ ] As a user, I want Do Not Disturb to stay on across shell restarts and reboots so that I am not interrupted after I chose silence. Requires: #17
 58. [ ] As a user, I want caffeine to stay on when the shell restarts or crashes, and to reset only when the machine reboots, so that my screen does not lock in the middle of what I am watching. Requires: #19
 
