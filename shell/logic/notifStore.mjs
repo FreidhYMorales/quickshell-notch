@@ -54,3 +54,8 @@ export function parseHistory(text, nextLocalId) {
   }
   return { history: history, nextLocalId: id };
 }
+
+// The saved Do Not Disturb choice, `{"dnd": true|false}`.
+export function parseDnd(_text) {
+  return false;
+}
