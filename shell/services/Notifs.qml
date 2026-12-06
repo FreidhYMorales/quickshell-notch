@@ -179,6 +179,7 @@ Singleton {
         path: root.storePath
         blockLoading: true
         printErrors: false
+        onSaved: storePrivatiser.running = true
         onSaveFailed: console.warn("Notifs: cannot save " + path)
     }
 
@@ -189,14 +190,27 @@ Singleton {
         onTriggered: storeDirMaker.running = true
     }
 
+    // Notification content stays private to the user: the directory is
+    // closed to others (also when it already existed), and so is the file.
+    // No shell: the path comes from the environment.
     Process {
         id: storeDirMaker
 
-        command: ["mkdir", "-p", root.storeDir]
+        command: ["install", "-d", "-m", "700", root.storeDir]
         onExited: code => {
             if (code !== 0)
                 return console.warn("Notifs: cannot create " + root.storeDir);
             store.setText(JSON.stringify(NotifStore.serialiseHistory(root.history)));
+        }
+    }
+
+    Process {
+        id: storePrivatiser
+
+        command: ["chmod", "600", root.storePath]
+        onExited: code => {
+            if (code !== 0)
+                console.warn("Notifs: cannot restrict " + root.storePath);
         }
     }
 
