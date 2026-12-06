@@ -55,7 +55,14 @@ export function parseHistory(text, nextLocalId) {
   return { history: history, nextLocalId: id };
 }
 
-// The saved Do Not Disturb choice, `{"dnd": true|false}`.
-export function parseDnd(_text) {
-  return false;
+// The saved Do Not Disturb choice, `{"dnd": true|false}`. Anything else
+// (missing, garbage, another shape) is off, the shell's usual start.
+export function parseDnd(text) {
+  let saved;
+  try {
+    saved = JSON.parse(text);
+  } catch (_e) {
+    return false;
+  }
+  return saved !== null && typeof saved === "object" && saved.dnd === true;
 }
