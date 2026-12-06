@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +26,19 @@ export function runtimeDir(saved) {
 // Runs a notifications probe as the real shell would (no smoke mode) on a
 // private DBus session, with `dir` as its runtime directory. Wayland is
 // reached by the absolute socket path, since the runtime directory moved.
-export function runNotifsProbe(probe, dir, extraEnv = {}) {
+// `send` ([app, summary, body]) is posted by notify-send, like an app would,
+// one second after the shell starts.
+const script = `
+qs -p "$1" &
+shell=$!
+if [ -n "$2" ]; then
+  sleep 1
+  notify-send -a "$2" "$3" "$4"
+fi
+wait "$shell"
+`;
+
+export function runNotifsProbe(probe, dir, extraEnv = {}, send = []) {
   const wayland = join(
     process.env.XDG_RUNTIME_DIR,
     process.env.WAYLAND_DISPLAY,
@@ -28,9 +46,12 @@ export function runNotifsProbe(probe, dir, extraEnv = {}) {
   return spawnSync("dbus-run-session", [
     `--config-file=${path("./test-bus.conf")}`,
     "--",
-    "qs",
-    "-p",
+    "sh",
+    "-c",
+    script,
+    "notifs-probe",
     path(probe),
+    ...send,
   ], {
     encoding: "utf8",
     timeout: 15000,
@@ -61,4 +82,10 @@ export function probeLines(result, tag) {
     if (at >= 0) lines.push(line.slice(at + tag.length + 2));
   }
   return lines;
+}
+
+// The saved history file, as plain records, or null when there is none.
+export function savedHistory(dir) {
+  const file = join(dir, "quickshell-notch", "notifs.json");
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
 }
