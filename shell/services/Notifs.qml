@@ -33,7 +33,8 @@ Singleton {
     property bool unread: false
     // The history kept across shell restarts lives in the runtime directory:
     // tmpfs, cleared on reboot, so notification content never reaches disk.
-    readonly property string storePath: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-notch/notifs.json"
+    readonly property string storeDir: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-notch"
+    readonly property string storePath: storeDir + "/notifs.json"
 
     function toggleDnd() {
         dnd = !dnd;
@@ -144,6 +145,7 @@ Singleton {
     }
 
     Component.onCompleted: restore()
+    onHistoryChanged: saveTimer.restart()
 
     function remember(notif) {
         history = NotifHistory.addToHistory(history, notif, Limits.historyCap);
@@ -177,6 +179,25 @@ Singleton {
         path: root.storePath
         blockLoading: true
         printErrors: false
+        onSaveFailed: console.warn("Notifs: cannot save " + path)
+    }
+
+    Timer {
+        id: saveTimer
+
+        interval: Timings.notifSave
+        onTriggered: storeDirMaker.running = true
+    }
+
+    Process {
+        id: storeDirMaker
+
+        command: ["mkdir", "-p", root.storeDir]
+        onExited: code => {
+            if (code !== 0)
+                return console.warn("Notifs: cannot create " + root.storeDir);
+            store.setText(JSON.stringify(NotifStore.serialiseHistory(root.history)));
+        }
     }
 
     LazyLoader {

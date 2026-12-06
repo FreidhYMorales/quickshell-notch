@@ -71,6 +71,9 @@ Singleton {
     readonly property int animSlow: Motion.animSlow
     // Control center page switch: shape morph and page slide.
     readonly property int ccPageMorph: Motion.animSlow
+    // Notification history: a burst of changes is saved once, this long after
+    // the last one.
+    readonly property int notifSave: 1000
     readonly property int launcherMorph: Motion.launcherMorph
     // Clock card growing into the month (and back): the card and the notch
     // height take the whole span; the clock and the month each fade during
