@@ -67,7 +67,7 @@
 55. [x] e46f14f As a user, I want the gap between the SDDM greeter and the notch shell to show my current wallpaper so that the login handoff does not flash the stale default image. Requires: #54
 56. [x] c05d78c As a user, I want my notification history to survive a shell restart or crash so that I do not lose notifications I have not read yet. Requires: #21
 57. [x] fa9d495 As a user, I want Do Not Disturb to stay on across shell restarts and reboots so that I am not interrupted after I chose silence. Requires: #17
-58. [~] As a user, I want caffeine to stay on when the shell restarts or crashes, and to reset only when the machine reboots, so that my screen does not lock in the middle of what I am watching. Requires: #19
+58. [x] f7229e4 As a user, I want caffeine to stay on when the shell restarts or crashes, and to reset only when the machine reboots, so that my screen does not lock in the middle of what I am watching. Requires: #19
 
 ## Wallpaper work status
 
