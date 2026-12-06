@@ -12,10 +12,9 @@ Rectangle {
     id: root
 
     property var scheme
-    // The surface passes the root's height so the card never shrinks below it:
-    // the panel keeps its size and the input mask stays under the pointer. The
-    // list absorbs the extra room.
-    property real minHeight: 0
+    // The tallest the card may grow: the surface passes the room the screen
+    // leaves the panel. Below it the card fits its rows.
+    property real maxHeight: 0
 
     signal backRequested
 
@@ -26,14 +25,14 @@ Rectangle {
     }
     // Card height without the list: padding, header row, divider and gaps.
     readonly property real baseHeight: 2 * Layout.ccCardPad + Layout.ccClearButton + 2 * Layout.ccRowGap + Layout.ccDivider
-    readonly property real listHeight: Math.max(Layout.ccListHeight, minHeight - baseHeight)
+    readonly property real listHeight: Math.min(rows.implicitHeight, Math.max(0, maxHeight - baseHeight))
 
     function focusFirst() {
         backInput.forceActiveFocus();
     }
 
     width: Layout.ccListWidth
-    height: count > 0 ? baseHeight + listHeight : Math.max(minHeight, baseHeight + emptyLabel.implicitHeight)
+    height: count > 0 ? baseHeight + listHeight : baseHeight + emptyLabel.implicitHeight
     radius: Layout.cardRadius
     color: tint
 
@@ -259,8 +258,8 @@ Rectangle {
             opacity: Colours.dividerAlpha
         }
 
-        // A fixed viewport: the whole history scrolls inside it, so the panel
-        // never grows past its window. It takes the room the root lends it.
+        // As tall as the history, scrolling only past the room the screen
+        // leaves, so the panel never grows past its window.
         Flickable {
             id: flick
 

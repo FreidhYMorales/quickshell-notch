@@ -17,7 +17,9 @@ ShellRoot {
                 screen: Quickshell.screens[0],
                 open: true,
                 keyboardMode: true,
-                view: "resources"
+                view: "resources",
+                // A short window, so the cards overflow and must scroll.
+                implicitHeight: 400
             });
         }
     }
