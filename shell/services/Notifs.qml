@@ -144,8 +144,16 @@ Singleton {
         history = history.concat(restored.history);
     }
 
-    Component.onCompleted: restore()
-    onHistoryChanged: saveTimer.restart()
+    // Smoke runs share the session's runtime directory: they must never read
+    // or overwrite the real saved history.
+    Component.onCompleted: {
+        if (!Flags.smoke)
+            restore();
+    }
+    onHistoryChanged: {
+        if (!Flags.smoke)
+            saveTimer.restart();
+    }
 
     function remember(notif) {
         history = NotifHistory.addToHistory(history, notif, Limits.historyCap);
