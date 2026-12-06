@@ -13,7 +13,8 @@ Singleton {
     id: root
 
     property bool enabled: false
-    readonly property string storePath: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-notch/caffeine.json"
+    readonly property string storeDir: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-notch"
+    readonly property string storePath: storeDir + "/caffeine.json"
 
     Component.onCompleted: {
         store.reload();
@@ -22,12 +23,28 @@ Singleton {
             enabled = CaffeineStore.parseCaffeine(store.text());
     }
 
+    onEnabledChanged: storeDirMaker.running = true
+
     FileView {
         id: store
 
         path: root.storePath
         blockLoading: true
         printErrors: false
+        onSaveFailed: console.warn("Caffeine: cannot save " + path)
+    }
+
+    Process {
+        id: storeDirMaker
+
+        command: ["mkdir", "-p", root.storeDir]
+        onExited: code => {
+            if (code !== 0)
+                return console.warn("Caffeine: cannot create " + root.storeDir);
+            store.setText(JSON.stringify({
+                caffeine: root.enabled
+            }));
+        }
     }
 
     function toggle() {
