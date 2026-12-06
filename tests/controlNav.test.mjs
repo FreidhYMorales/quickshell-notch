@@ -19,9 +19,10 @@ test("openSubpage shows the notifications view and back returns to the root", ()
   assert.equal(back(), "root");
 });
 
-test("closeOnLeave collapses at once on the root and waits on a subpage", () => {
+test("closeOnLeave collapses at once on every view", () => {
   assert.equal(closeOnLeave("root"), "now");
-  assert.equal(closeOnLeave("notifications"), "wait");
+  assert.equal(closeOnLeave("notifications"), "now");
+  assert.equal(closeOnLeave("resources"), "now");
 });
 
 test("commandView maps the control center IPC commands and ignores unknown ones", () => {
@@ -49,8 +50,8 @@ test("a control center command closes its active view or opens the requested one
   });
 });
 
-test("panelHeight never shrinks below the root around a subpage", () => {
+test("panelHeight follows the shown page, shorter or taller than the root", () => {
   assert.equal(panelHeight("root", 289, 228), 289);
-  assert.equal(panelHeight("notifications", 289, 228), 289);
+  assert.equal(panelHeight("notifications", 289, 228), 228);
   assert.equal(panelHeight("notifications", 217, 228), 228);
 });

@@ -33,6 +33,15 @@ Singleton {
     readonly property string resourcesLoadAverage: "Load avg 1/5/15 min"
     readonly property var resourcesNpuLabels: ["NPU utilization", "NPU current frequency", "NPU maximum frequency", "NPU memory utilization"]
     readonly property var resourcesMemoryLabels: ["Memory used / total", "Available memory", "Swap used / total"]
+    // Resources view: the card titles grouping its detail rows.
+    readonly property string resourcesGroupProcessor: "Processor"
+    readonly property string resourcesGroupMemory: "Memory"
+    readonly property string resourcesGroupStorage: "Storage"
+    readonly property string resourcesGroupNetwork: "Network"
+    readonly property string resourcesGroupNpu: "NPU"
+    // Resources view card glyphs: network (swap vertical) and NPU (chip).
+    readonly property string glyphNetwork: "󰓡"
+    readonly property string glyphNpu: "󰘚"
     readonly property string wallpaperTitle: "Wallpaper"
     readonly property string wallpaperEmpty: "No wallpapers found"
     readonly property string wallpaperVideo: "Video"

@@ -19,7 +19,9 @@ ShellRoot {
             const entry = Visual.findNamed(root.target.content, "cc-resource-entry");
             if (!entry) { console.error("resource view: entry is missing"); return Qt.exit(1); }
             mouseClick(entry);
-            tryVerify(() => Visual.findText(root.target.content, "Resources") !== null, 1000);
+            // The card itself shows "Resources", so check the view really opened.
+            tryVerify(() => Visual.findNamed(root.target.content, "cc-resource-back") !== null, 1000);
+            if (!Visual.findNamed(root.target.content, "cc-resource-back")) { console.error("resource view: the card did not open the resources view"); return Qt.exit(1); }
             if (!Visual.findText(root.target.content, "Resources")) { console.error("resource view: visible page title is missing"); return Qt.exit(1); }
             Qt.exit(0);
         }

@@ -196,6 +196,7 @@ Singleton {
     // drawn shape (which follows its content), so it keeps room for the tray
     // and power rows on the way.
     readonly property int ccWidth: 320
+    // Fallback window height before the screen is known; the screen caps it.
     readonly property int ccHeight: 470
     readonly property int ccHotZone: 24
     readonly property int ccPad: 14
@@ -217,6 +218,12 @@ Singleton {
     readonly property int ccRowIcon: 18
     readonly property int ccRowGap: 6
     readonly property int ccCardPad: 10
+    // Arc meters in the control center resources card.
+    readonly property int ccArcSize: 30
+    readonly property real ccArcRing: 3
+    readonly property int ccArcIcon: 12
+    // Control center page switch: how far a page slides as it fades.
+    readonly property int ccPageSlide: 24
     // Notifications subpage: the smallest height of its scrolling list. The
     // list takes whatever the root lends it, so a subpage is never shorter.
     readonly property int ccListHeight: 180

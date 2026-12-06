@@ -18,15 +18,49 @@ import "../center"
 NotchSurface {
     id: root
 
-    component ResourceDetailRow: Row {
-        id: detail
+    // One label / value line of a resources card: label left, value right.
+    component DetailLine: Item {
+        id: line
 
         required property string label
         required property string value
+        property bool lit: false
+
+        width: parent ? parent.width : 0
+        implicitHeight: Math.max(lineLabel.implicitHeight, lineValue.implicitHeight)
+
+        Text {
+            id: lineLabel
+
+            anchors.left: parent.left
+            anchors.right: lineValue.left
+            anchors.rightMargin: Layout.ccRowPad
+            anchors.verticalCenter: parent.verticalCenter
+            text: line.label
+            elide: Text.ElideRight
+            color: line.lit ? root.scheme.primary : root.scheme.muted
+            font.family: Fonts.family
+            font.pixelSize: Fonts.small
+        }
+        Text {
+            id: lineValue
+
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            text: line.value
+            color: line.lit ? root.scheme.primary : root.scheme.onSurface
+            font.family: Fonts.family
+            font.pixelSize: Fonts.body
+        }
+    }
+
+    // A focusable detail line: Tab walks these and scrolls each into view.
+    component ResourceDetailRow: DetailLine {
+        id: detail
 
         objectName: "cc-resource-card-" + label
         activeFocusOnTab: true
-        spacing: Layout.ccGap
+        lit: activeFocus
 
         onActiveFocusChanged: if (activeFocus) {
             const y = mapToItem(resourceViewport.contentItem, 0, 0).y;
@@ -35,37 +69,68 @@ NotchSurface {
             else if (y + height > resourceViewport.contentY + resourceViewport.height)
                 resourceViewport.contentY = y + height - resourceViewport.height;
         }
-
-        Text {
-            text: detail.label
-            color: detail.activeFocus ? root.scheme.primary : root.scheme.muted
-            font.family: Fonts.family
-            font.pixelSize: Fonts.body
-        }
-        Text {
-            text: detail.value
-            color: detail.activeFocus ? root.scheme.primary : root.scheme.onSurface
-            font.family: Fonts.family
-            font.pixelSize: Fonts.body
-        }
     }
 
-    component NpuDetailRow: Row {
-        required property string label
-        required property string value
-        spacing: Layout.ccGap
+    // NPU lines stay out of the Tab order.
+    component NpuDetailRow: DetailLine {}
 
-        Text {
-            text: parent.label
-            color: root.scheme.muted
-            font.family: Fonts.family
-            font.pixelSize: Fonts.body
+    // A resources card: glyph and title, a hairline, then its lines; the
+    // same tint, radius and padding as the battery and summary cards.
+    component ResourceGroup: Rectangle {
+        id: group
+
+        required property string title
+        required property string glyph
+        default property alias lines: groupLines.data
+
+        width: Layout.ccListWidth
+        height: groupContent.implicitHeight + 2 * Layout.ccCardPad
+        radius: Layout.cardRadius
+        color: {
+            const p = Qt.color(root.scheme.primary);
+            return Qt.rgba(p.r, p.g, p.b, Colours.tileOffAlpha);
         }
-        Text {
-            text: parent.value
-            color: root.scheme.onSurface
-            font.family: Fonts.family
-            font.pixelSize: Fonts.body
+
+        Column {
+            id: groupContent
+
+            x: Layout.ccCardPad
+            y: Layout.ccCardPad
+            width: group.width - 2 * Layout.ccCardPad
+            spacing: Layout.ccRowGap
+
+            Row {
+                spacing: Layout.ccRowPad
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: group.glyph
+                    color: root.scheme.primary
+                    font.family: Fonts.family
+                    font.pixelSize: Fonts.body
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: group.title
+                    color: root.scheme.onSurface
+                    font.family: Fonts.family
+                    font.pixelSize: Fonts.title
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: Layout.ccDivider
+                color: root.scheme.muted
+                opacity: Colours.dividerAlpha
+            }
+
+            Column {
+                id: groupLines
+
+                width: parent.width
+                spacing: Layout.ccRowGap
+            }
         }
     }
 
@@ -123,6 +188,18 @@ NotchSurface {
             }
         })
     readonly property var body: CornerLayout.cornerBody(size, Layout.earRadius, "topRight")
+    // The root page's body, kept as the input area after a pointer opens a
+    // subpage until the pointer is back over the drawn panel (holdMask): a
+    // shorter page must not slide out from under the pointer and close.
+    readonly property var rootBody: CornerLayout.cornerBody(CornerLayout.cornerShape({
+        contentWidth: panel.implicitWidth,
+        contentHeight: rootView.implicitHeight + 2 * Layout.ccPad,
+        pad: Layout.ccPad,
+        ear: Layout.earRadius,
+        maxWidth: root.implicitWidth,
+        maxHeight: root.implicitHeight
+    }), Layout.earRadius, "topRight")
+    property bool holdMask: false
 
     // Re-read the profile when the panel opens: a change made elsewhere shows
     // up without a watcher process.
@@ -139,8 +216,11 @@ NotchSurface {
     Component.onDestruction: SysInfo.setControlCenterOpen(root.screen.name, false)
     onWantsKeyboardChanged: if (wantsKeyboard)
         focusTimer.restart()
-    onViewChanged: if (open && keyboardMode)
-        focusTimer.restart()
+    onViewChanged: {
+        holdMask = open && !keyboardMode && view !== ControlNav.ROOT;
+        if (open && keyboardMode)
+            focusTimer.restart();
+    }
     Component.onCompleted: if (open && keyboardMode)
         focusTimer.restart()
 
@@ -255,6 +335,7 @@ NotchSurface {
     // was on; a fresh open resets it to the root.
     function collapse() {
         leaveTimer.stop();
+        holdMask = false;
         open = false;
     }
 
@@ -283,8 +364,10 @@ NotchSurface {
     anchors.left: false
     anchors.right: true
     implicitWidth: Layout.ccWidth
-    implicitHeight: Math.min(Layout.ccHeight, (screen ? screen.height : Layout.ccHeight) - 2 * Layout.ccPad)
-    wantsKeyboard: root.view === "resources" || (root.open && root.keyboardMode)
+    // Only the screen caps the window: the shape follows its content, and a
+    // fixed cap below the content height cuts the shape off under it.
+    implicitHeight: (screen ? screen.height : Layout.ccHeight) - 2 * Layout.ccPad
+    wantsKeyboard: root.open && (root.view === "resources" || root.keyboardMode)
     maskItem: maskBox
 
     CornerEarShape {
@@ -294,6 +377,24 @@ NotchSurface {
         x: root.width - width
         width: root.size.width
         height: root.size.height
+        // Eases to each page's size instead of jumping: the slow, eased
+        // morph the centre notch uses for its month view.
+        Behavior on width {
+            enabled: root.open
+
+            NumberAnimation {
+                duration: Timings.ccPageMorph
+                easing.type: Easing.InOutCubic
+            }
+        }
+        Behavior on height {
+            enabled: root.open
+
+            NumberAnimation {
+                duration: Timings.ccPageMorph
+                easing.type: Easing.InOutCubic
+            }
+        }
         y: CornerLayout.slideOffset(height, root.progress)
         anchor: "topRight"
 
@@ -305,8 +406,10 @@ NotchSurface {
 
             // Any hover on the shape cancels a pending close, even before the
             // zone's own (debounced) hover is reported.
-            onHoveredChanged: if (hovered)
-                leaveTimer.stop()
+            onHoveredChanged: if (hovered) {
+                leaveTimer.stop();
+                root.holdMask = false;
+            }
         }
 
         FocusScope {
@@ -337,14 +440,54 @@ NotchSurface {
             y: Layout.ccPad
             // Both views are built even while hidden, so the panel always
             // knows the root's height (see panelHeight).
-            implicitWidth: Math.max(rootView.implicitWidth, subView.width, resourceViewport.width)
-            implicitHeight: ControlNav.panelHeight(root.view, rootView.implicitHeight, Math.max(subView.height, resourceViewport.height))
+            implicitWidth: Math.max(rootView.implicitWidth, subView.width, resourcePage.width)
+            implicitHeight: ControlNav.panelHeight(root.view, rootView.implicitHeight, root.view === ControlNav.NOTIFICATIONS ? subView.height : resourcePage.height)
 
+            // Page switch: the page that leaves fades out sliding left, the
+            // resources page fades in from the right (and back again).
             Column {
                 id: rootView
 
-                visible: root.rootView
+                opacity: root.rootView ? 1 : 0
+                // Visible from the switch on, while still transparent, so
+                // it takes keyboard focus at once; hidden once faded out.
+                visible: root.rootView || opacity > 0
                 spacing: Layout.ccGap
+
+                transform: Translate {
+                    x: root.rootView ? 0 : -Layout.ccPageSlide
+
+                    Behavior on x {
+                        enabled: root.open
+
+                        NumberAnimation {
+                            duration: Timings.ccPageMorph
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+
+                // Like the calendar morph: a leaving page fades out in the first
+                // half, an arriving one fades in during the second, so two pages
+                // never show on top of each other. The direction comes from the
+                // target value, which is set before the animation starts (a binding
+                // on the view may still hold the previous direction).
+                Behavior on opacity {
+                    id: rootFade
+
+                    // Only animate an open panel: a reopen resets the view at once.
+                    enabled: root.open
+
+                    SequentialAnimation {
+                        PauseAnimation {
+                            duration: rootFade.targetValue > 0 ? Timings.ccPageMorph / 2 : 0
+                        }
+                        NumberAnimation {
+                            duration: Timings.ccPageMorph / 2
+                            easing.type: Easing.InOutCubic
+                        }
+                    }
+                }
 
                 Row {
                     id: header
@@ -384,69 +527,6 @@ NotchSurface {
                             color: root.scheme.muted
                             font.family: Fonts.family
                             font.pixelSize: Fonts.small
-                        }
-                    }
-                }
-
-                Row {
-                    width: Layout.ccListWidth
-                    spacing: Layout.ccTileGap
-
-                    Repeater {
-                        model: [
-                            {
-                                label: Strings.resourcesCpu,
-                                value: root.resourceStats.cpu,
-                                status: root.resourceStats.cpuStatus,
-                                icon: Strings.glyphCpu
-                            },
-                            {
-                                label: Strings.resourcesRam,
-                                value: root.resourceStats.ram,
-                                status: root.resourceStats.ramStatus,
-                                icon: Strings.glyphRam
-                            },
-                            {
-                                label: Strings.resourcesDisk,
-                                value: root.resourceStats.rootFilesystem ? root.resourceStats.rootFilesystem.usedPercent : null,
-                                status: root.resourceStats.rootFilesystemStatus,
-                                icon: Strings.glyphDisk
-                            }
-                        ]
-
-                        Row {
-                            id: resourceMetric
-
-                            required property var modelData
-
-                            width: (Layout.ccListWidth - 2 * Layout.ccTileGap) / 3
-                            spacing: Layout.ccTileGap
-
-                            ArcMeter {
-                                anchors.verticalCenter: parent.verticalCenter
-                                value: Number.isFinite(resourceMetric.modelData.value) ? resourceMetric.modelData.value : 0
-                                icon: resourceMetric.modelData.icon
-                                ringColor: root.scheme.primary
-                            }
-
-                            Column {
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 2
-
-                                Text {
-                                    text: resourceMetric.modelData.label
-                                    color: root.scheme.muted
-                                    font.family: Fonts.family
-                                    font.pixelSize: Fonts.small
-                                }
-
-                                Text {
-                                    text: root.summaryPercent(resourceMetric.modelData.value, resourceMetric.modelData.status)
-                                    color: root.scheme.onSurface
-                                    font.family: Fonts.family
-                                    font.pixelSize: Fonts.body
-                                }
-                            }
                         }
                     }
                 }
@@ -535,10 +615,6 @@ NotchSurface {
                     }
                 }
 
-                BatteryCard {
-                    scheme: root.scheme
-                }
-
                 Row {
                     spacing: Layout.ccTileGap
 
@@ -570,84 +646,365 @@ NotchSurface {
                     }
                 }
 
+                BatteryCard {
+                    scheme: root.scheme
+                }
+
+                // Resources card: the CPU, RAM and disk summary; the chevron
+                // button in its header opens the resources view.
+                Rectangle {
+                    id: resourceCard
+
+                    objectName: "cc-resource-summary"
+                    width: Layout.ccListWidth
+                    height: resourceContent.implicitHeight + 2 * Layout.ccCardPad
+                    radius: Layout.cardRadius
+                    color: {
+                        const p = Qt.color(root.scheme.primary);
+                        return Qt.rgba(p.r, p.g, p.b, Colours.tileOffAlpha);
+                    }
+
+                    Column {
+                        id: resourceContent
+
+                        x: Layout.ccCardPad
+                        y: Layout.ccCardPad
+                        width: resourceCard.width - 2 * Layout.ccCardPad
+                        spacing: Layout.ccRowGap
+
+                        Item {
+                            width: parent.width
+                            height: Layout.ccClearButton
+
+                            Text {
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Strings.resourcesTitle
+                                color: root.scheme.onSurface
+                                font.family: Fonts.family
+                                font.pixelSize: Fonts.toast
+                            }
+
+                            // The only entry to the resources view: a round
+                            // button like the notifications clear button.
+                            Rectangle {
+                                id: resourceOpen
+
+                                readonly property bool lit: resourceHover.hovered || resourceInput.activeFocus
+
+                                objectName: "cc-resource-entry"
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Layout.ccClearButton
+                                height: Layout.ccClearButton
+                                radius: Layout.ccClearButton / 2
+                                color: lit ? root.scheme.primary : resourceCard.color
+                                scale: lit ? Layout.powerSelectedScale : 1
+
+                                Behavior on scale {
+                                    Anim {}
+                                }
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: Timings.animFast
+                                    }
+                                }
+
+                                // Placed by its drawn ink, not its advance and
+                                // line box, so the chevron sits in the middle.
+                                Text {
+                                    id: chevron
+
+                                    x: PowerMenu.inkCentreOffset({
+                                        advance: resourceOpen.width,
+                                        inkX: chevronInk.tightBoundingRect.x,
+                                        inkWidth: chevronInk.tightBoundingRect.width
+                                    })
+                                    y: PowerMenu.inkCentreOffset({
+                                        advance: resourceOpen.height,
+                                        inkX: chevron.baselineOffset + chevronInk.tightBoundingRect.y,
+                                        inkWidth: chevronInk.tightBoundingRect.height
+                                    })
+                                    text: Strings.glyphChevronRight
+                                    color: resourceOpen.lit ? Colours.background : root.scheme.onSurface
+                                    font.family: Fonts.family
+                                    font.pixelSize: Fonts.small
+                                }
+
+                                TextMetrics {
+                                    id: chevronInk
+
+                                    font: chevron.font
+                                    text: chevron.text
+                                }
+
+                                // The cursor lives on the HoverHandler: a
+                                // MouseArea with cursorShape takes the hover
+                                // and the panel would collapse.
+                                HoverHandler {
+                                    id: resourceHover
+
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+
+                                MouseArea {
+                                    id: resourceInput
+
+                                    anchors.fill: parent
+                                    activeFocusOnTab: true
+                                    Keys.onPressed: event => {
+                                        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                                            event.accepted = true;
+                                            if (!event.isAutoRepeat)
+                                                root.showResources();
+                                        }
+                                    }
+                                    onClicked: root.showResources()
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: Layout.ccDivider
+                            color: root.scheme.muted
+                            opacity: Colours.dividerAlpha
+                        }
+
+                        Row {
+                            width: parent.width
+                            spacing: Layout.ccTileGap
+
+                            Repeater {
+                                model: [
+                                    {
+                                        label: Strings.resourcesCpu,
+                                        value: root.resourceStats.cpu,
+                                        status: root.resourceStats.cpuStatus,
+                                        icon: Strings.glyphCpu
+                                    },
+                                    {
+                                        label: Strings.resourcesRam,
+                                        value: root.resourceStats.ram,
+                                        status: root.resourceStats.ramStatus,
+                                        icon: Strings.glyphRam
+                                    },
+                                    {
+                                        label: Strings.resourcesDisk,
+                                        value: root.resourceStats.rootFilesystem ? root.resourceStats.rootFilesystem.usedPercent : null,
+                                        status: root.resourceStats.rootFilesystemStatus,
+                                        icon: Strings.glyphDisk
+                                    }
+                                ]
+
+                                Row {
+                                    id: resourceMetric
+
+                                    required property var modelData
+
+                                    width: (resourceContent.width - 2 * Layout.ccTileGap) / 3
+                                    spacing: Layout.ccRowPad
+
+                                    ArcMeter {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: Layout.ccArcSize
+                                        height: Layout.ccArcSize
+                                        ringWidth: Layout.ccArcRing
+                                        iconPixelSize: Layout.ccArcIcon
+                                        value: Number.isFinite(resourceMetric.modelData.value) ? resourceMetric.modelData.value : 0
+                                        icon: resourceMetric.modelData.icon
+                                        ringColor: root.scheme.primary
+                                    }
+
+                                    Column {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 2
+
+                                        Text {
+                                            text: resourceMetric.modelData.label
+                                            color: root.scheme.muted
+                                            font.family: Fonts.family
+                                            font.pixelSize: Fonts.small
+                                        }
+
+                                        Text {
+                                            text: root.summaryPercent(resourceMetric.modelData.value, resourceMetric.modelData.status)
+                                            color: root.scheme.onSurface
+                                            font.family: Fonts.family
+                                            font.pixelSize: Fonts.body
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 NotifSection {
                     scheme: root.scheme
                     onSeeAllRequested: root.showNotifications()
                 }
-
-                Text {
-                    objectName: "cc-resource-entry"
-                    text: Strings.resourcesTitle
-                    color: root.scheme.primary
-                    font.family: Fonts.family
-                    font.pixelSize: Fonts.small
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.showResources()
-                    }
-                }
             }
 
+            // Same page switch as the resources page.
             NotifSubpage {
                 id: subView
 
-                visible: root.view === ControlNav.NOTIFICATIONS
+                readonly property bool shown: root.view === ControlNav.NOTIFICATIONS
+
+                opacity: shown ? 1 : 0
+                visible: shown || opacity > 0
                 scheme: root.scheme
-                minHeight: rootView.implicitHeight
+
+                transform: Translate {
+                    x: subView.shown ? 0 : Layout.ccPageSlide
+
+                    Behavior on x {
+                        enabled: root.open
+
+                        NumberAnimation {
+                            duration: Timings.ccPageMorph
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+
+                Behavior on opacity {
+                    id: notifFade
+
+                    // Only animate an open panel: a reopen resets the view at once.
+                    enabled: root.open
+
+                    SequentialAnimation {
+                        PauseAnimation {
+                            duration: notifFade.targetValue > 0 ? Timings.ccPageMorph / 2 : 0
+                        }
+                        NumberAnimation {
+                            duration: Timings.ccPageMorph / 2
+                            easing.type: Easing.InOutCubic
+                        }
+                    }
+                }
+                maxHeight: Math.max(0, root.height - 2 * Layout.ccPad - Layout.earRadius)
                 onBackRequested: root.view = ControlNav.back()
             }
 
-            Flickable {
-                id: resourceViewport
-
-                objectName: "cc-resource-grid-viewport"
-                visible: root.view === "resources"
-                width: resourceView.implicitWidth
-                height: Math.min(Layout.ccListHeight, Math.max(0, root.height - 2 * Layout.ccPad - Layout.earRadius - Layout.ccGap - resourceHeader.height))
-                contentWidth: width
-                contentHeight: resourceView.implicitHeight
-                boundsBehavior: Flickable.StopAtBounds
-                clip: true
-            }
-
+            // Resources page: a fixed header (back button and title) over
+            // the cards, which grow with their content and scroll only past
+            // the height the screen leaves the panel.
             Column {
-                id: resourceView
+                id: resourcePage
 
-                visible: root.view === "resources"
-                focus: visible
+                readonly property bool shown: root.view === "resources"
+
+                opacity: shown ? 1 : 0
+                visible: shown || opacity > 0
+                focus: shown
                 Keys.onEscapePressed: root.view = ControlNav.back()
                 spacing: Layout.ccGap
-                parent: resourceViewport
-                width: resourceViewport.width
+
+                transform: Translate {
+                    x: resourcePage.shown ? 0 : Layout.ccPageSlide
+
+                    Behavior on x {
+                        enabled: root.open
+
+                        NumberAnimation {
+                            duration: Timings.ccPageMorph
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+
+                // Like the calendar morph: a leaving page fades out in the first
+                // half, an arriving one fades in during the second, so two pages
+                // never show on top of each other. The direction comes from the
+                // target value, which is set before the animation starts (a binding
+                // on the view may still hold the previous direction).
+                Behavior on opacity {
+                    id: resourceFade
+
+                    // Only animate an open panel: a reopen resets the view at once.
+                    enabled: root.open
+
+                    SequentialAnimation {
+                        PauseAnimation {
+                            duration: resourceFade.targetValue > 0 ? Timings.ccPageMorph / 2 : 0
+                        }
+                        NumberAnimation {
+                            duration: Timings.ccPageMorph / 2
+                            easing.type: Easing.InOutCubic
+                        }
+                    }
+                }
 
                 Row {
                     id: resourceHeader
+
                     spacing: Layout.ccGap
 
-                    Item {
+                    // Mirrors the summary card's open button, pointing back.
+                    Rectangle {
                         id: resourceBack
-                        objectName: "cc-resource-back"
-                        width: Layout.ccClearButton
-                        height: width
-                        activeFocusOnTab: true
 
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: backHover.hovered || resourceBack.activeFocus ? root.scheme.primary : "transparent"
+                        readonly property bool lit: backHover.hovered || activeFocus
+
+                        objectName: "cc-resource-back"
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Layout.ccClearButton
+                        height: Layout.ccClearButton
+                        radius: Layout.ccClearButton / 2
+                        activeFocusOnTab: true
+                        color: {
+                            if (lit)
+                                return root.scheme.primary;
+                            const p = Qt.color(root.scheme.primary);
+                            return Qt.rgba(p.r, p.g, p.b, Colours.tileOffAlpha);
+                        }
+                        scale: lit ? Layout.powerSelectedScale : 1
+
+                        Behavior on scale {
+                            Anim {}
                         }
 
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Timings.animFast
+                            }
+                        }
+
+                        // Placed by its drawn ink, like the open button.
                         Text {
-                            anchors.centerIn: parent
+                            id: backChevron
+
+                            x: PowerMenu.inkCentreOffset({
+                                advance: resourceBack.width,
+                                inkX: backInk.tightBoundingRect.x,
+                                inkWidth: backInk.tightBoundingRect.width
+                            })
+                            y: PowerMenu.inkCentreOffset({
+                                advance: resourceBack.height,
+                                inkX: backChevron.baselineOffset + backInk.tightBoundingRect.y,
+                                inkWidth: backInk.tightBoundingRect.height
+                            })
                             text: Strings.glyphChevronLeft
-                            color: backHover.hovered || resourceBack.activeFocus ? Colours.background : root.scheme.onSurface
+                            color: resourceBack.lit ? Colours.background : root.scheme.onSurface
                             font.family: Fonts.family
-                            font.pixelSize: Fonts.body
+                            font.pixelSize: Fonts.small
+                        }
+
+                        TextMetrics {
+                            id: backInk
+
+                            font: backChevron.font
+                            text: backChevron.text
                         }
 
                         HoverHandler {
                             id: backHover
+
+                            cursorShape: Qt.PointingHandCursor
                         }
 
                         MouseArea {
@@ -672,86 +1029,134 @@ NotchSurface {
                     }
                 }
 
-                ResourceDetailRow {
-                    label: Strings.resourcesCpu
-                    value: root.detailValue(root.resourceStats.cpu, root.resourceStats.cpuStatus, value => Math.round(value) + "%")
-                }
+                Flickable {
+                    id: resourceViewport
 
-                ResourceDetailRow {
-                    label: Strings.resourcesRam
-                    value: root.detailValue(root.resourceStats.ram, root.resourceStats.ramStatus, value => Math.round(value) + "%")
-                }
+                    objectName: "cc-resource-grid-viewport"
+                    width: Layout.ccListWidth
+                    // As tall as the cards, up to what the screen leaves.
+                    height: Math.min(resourceCards.implicitHeight, Math.max(0, root.height - 2 * Layout.ccPad - Layout.earRadius - Layout.ccGap - resourceHeader.height))
+                    contentWidth: width
+                    contentHeight: resourceCards.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
 
-                ResourceDetailRow {
-                    label: Strings.resourcesMemoryLabels[0]
-                    value: root.resourceStats.memoryDetails ? root.memoryValue(root.resourceStats.memoryDetails.usedKiB, root.resourceStats.memoryDetailsStatus, value => root.formatMemoryPair(value, root.resourceStats.memoryDetails.totalKiB)) : root.detailStatus(root.resourceStats.memoryDetailsStatus)
-                }
+                    Column {
+                        id: resourceCards
 
-                ResourceDetailRow {
-                    label: Strings.resourcesMemoryLabels[1]
-                    value: root.resourceStats.memoryDetails ? root.memoryValue(root.resourceStats.memoryDetails.availableKiB, root.resourceStats.memoryDetailsStatus, value => root.formatMemory(value)) : root.detailStatus(root.resourceStats.memoryDetailsStatus)
-                }
+                        width: resourceViewport.width
+                        spacing: Layout.ccGap
 
-                ResourceDetailRow {
-                    label: Strings.resourcesMemoryLabels[2]
-                    value: root.resourceStats.memoryDetails ? root.memorySwapPair() : root.detailStatus(root.resourceStats.memoryDetailsStatus)
-                }
+                        ResourceGroup {
+                            title: Strings.resourcesGroupProcessor
+                            glyph: Strings.glyphCpu
 
-                ResourceDetailRow {
-                    label: Strings.resourcesDiskLabels[0]
-                    value: root.resourceStats.rootFilesystem ? root.detailValue(root.resourceStats.rootFilesystem.usedBytes, root.resourceStats.rootFilesystemStatus, value => root.formatBytePair(value, root.resourceStats.rootFilesystem.totalBytes)) : root.detailStatus(root.resourceStats.rootFilesystemStatus)
-                }
+                            ResourceDetailRow {
+                                label: Strings.resourcesCpu
+                                value: root.detailValue(root.resourceStats.cpu, root.resourceStats.cpuStatus, value => Math.round(value) + "%")
+                            }
 
-                ResourceDetailRow {
-                    label: Strings.resourcesDiskLabels[1]
-                    value: root.resourceStats.rootFilesystem ? root.detailValue(root.resourceStats.rootFilesystem.availableBytes, root.resourceStats.rootFilesystemStatus, value => root.formatBytes(value)) : root.detailStatus(root.resourceStats.rootFilesystemStatus)
-                }
+                            ResourceDetailRow {
+                                label: Strings.resourcesLogicalCpus
+                                value: root.detailValue(root.resourceStats.logicalCpuCount, root.resourceStats.logicalCpuCountStatus, value => value)
+                            }
 
-                ResourceDetailRow {
-                    label: Strings.resourcesDiskActivityLabels[0]
-                    value: root.diskActivityRate("readBytesPerSecond")
-                }
+                            ResourceDetailRow {
+                                label: Strings.resourcesLoadAverage
+                                value: root.resourceStats.loadAverageStatus && root.resourceStats.loadAverageStatus !== "available" ? root.detailStatus(root.resourceStats.loadAverageStatus) : root.resourceStats.loadAverage && Number.isFinite(root.resourceStats.loadAverage.one) && Number.isFinite(root.resourceStats.loadAverage.five) && Number.isFinite(root.resourceStats.loadAverage.fifteen) ? Number(root.resourceStats.loadAverage.one).toFixed(2) + " · " + Number(root.resourceStats.loadAverage.five).toFixed(2) + " · " + Number(root.resourceStats.loadAverage.fifteen).toFixed(2) : root.detailStatus(root.resourceStats.loadAverageStatus || "invalid")
+                            }
+                        }
 
-                ResourceDetailRow {
-                    label: Strings.resourcesDiskActivityLabels[1]
-                    value: root.diskActivityRate("writeBytesPerSecond")
-                }
+                        ResourceGroup {
+                            title: Strings.resourcesGroupMemory
+                            glyph: Strings.glyphRam
 
-                ResourceDetailRow {
-                    label: Strings.resourcesNetworkLabels[0]
-                    value: root.networkActivityRate("receiveBytesPerSecond")
-                }
+                            ResourceDetailRow {
+                                label: Strings.resourcesRam
+                                value: root.detailValue(root.resourceStats.ram, root.resourceStats.ramStatus, value => Math.round(value) + "%")
+                            }
 
-                ResourceDetailRow {
-                    label: Strings.resourcesNetworkLabels[1]
-                    value: root.networkActivityRate("transmitBytesPerSecond")
-                }
+                            ResourceDetailRow {
+                                label: Strings.resourcesMemoryLabels[0]
+                                value: root.resourceStats.memoryDetails ? root.memoryValue(root.resourceStats.memoryDetails.usedKiB, root.resourceStats.memoryDetailsStatus, value => root.formatMemoryPair(value, root.resourceStats.memoryDetails.totalKiB)) : root.detailStatus(root.resourceStats.memoryDetailsStatus)
+                            }
 
-                ResourceDetailRow {
-                    label: Strings.resourcesLogicalCpus
-                    value: root.detailValue(root.resourceStats.logicalCpuCount, root.resourceStats.logicalCpuCountStatus, value => value)
-                }
+                            ResourceDetailRow {
+                                label: Strings.resourcesMemoryLabels[1]
+                                value: root.resourceStats.memoryDetails ? root.memoryValue(root.resourceStats.memoryDetails.availableKiB, root.resourceStats.memoryDetailsStatus, value => root.formatMemory(value)) : root.detailStatus(root.resourceStats.memoryDetailsStatus)
+                            }
 
-                ResourceDetailRow {
-                    label: Strings.resourcesLoadAverage
-                    value: root.resourceStats.loadAverageStatus && root.resourceStats.loadAverageStatus !== "available" ? root.detailStatus(root.resourceStats.loadAverageStatus) : root.resourceStats.loadAverage && Number.isFinite(root.resourceStats.loadAverage.one) && Number.isFinite(root.resourceStats.loadAverage.five) && Number.isFinite(root.resourceStats.loadAverage.fifteen) ? Number(root.resourceStats.loadAverage.one).toFixed(2) + " · " + Number(root.resourceStats.loadAverage.five).toFixed(2) + " · " + Number(root.resourceStats.loadAverage.fifteen).toFixed(2) : root.detailStatus(root.resourceStats.loadAverageStatus || "invalid")
-                }
+                            ResourceDetailRow {
+                                label: Strings.resourcesMemoryLabels[2]
+                                value: root.resourceStats.memoryDetails ? root.memorySwapPair() : root.detailStatus(root.resourceStats.memoryDetailsStatus)
+                            }
+                        }
 
-                NpuDetailRow {
-                    label: Strings.resourcesNpuLabels[0]
-                    value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.utilization, root.resourceStats.npuStats ? root.resourceStats.npuStats.status : "unavailable", value => Math.round(value) + "%")
-                }
-                NpuDetailRow {
-                    label: Strings.resourcesNpuLabels[1]
-                    value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.currentFrequencyMHz, root.resourceStats.npuStats ? root.resourceStats.npuStats.currentFrequencyStatus : "unavailable", value => value + " MHz")
-                }
-                NpuDetailRow {
-                    label: Strings.resourcesNpuLabels[2]
-                    value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.maxFrequencyMHz, root.resourceStats.npuStats ? root.resourceStats.npuStats.maxFrequencyStatus : "unavailable", value => value + " MHz")
-                }
-                NpuDetailRow {
-                    label: Strings.resourcesNpuLabels[3]
-                    value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.memoryUtilization, root.resourceStats.npuStats ? root.resourceStats.npuStats.memoryUtilizationStatus : "unavailable", value => value + "%")
+                        ResourceGroup {
+                            title: Strings.resourcesGroupStorage
+                            glyph: Strings.glyphDisk
+
+                            ResourceDetailRow {
+                                label: Strings.resourcesDiskLabels[0]
+                                value: root.resourceStats.rootFilesystem ? root.detailValue(root.resourceStats.rootFilesystem.usedBytes, root.resourceStats.rootFilesystemStatus, value => root.formatBytePair(value, root.resourceStats.rootFilesystem.totalBytes)) : root.detailStatus(root.resourceStats.rootFilesystemStatus)
+                            }
+
+                            ResourceDetailRow {
+                                label: Strings.resourcesDiskLabels[1]
+                                value: root.resourceStats.rootFilesystem ? root.detailValue(root.resourceStats.rootFilesystem.availableBytes, root.resourceStats.rootFilesystemStatus, value => root.formatBytes(value)) : root.detailStatus(root.resourceStats.rootFilesystemStatus)
+                            }
+
+                            ResourceDetailRow {
+                                label: Strings.resourcesDiskActivityLabels[0]
+                                value: root.diskActivityRate("readBytesPerSecond")
+                            }
+
+                            ResourceDetailRow {
+                                label: Strings.resourcesDiskActivityLabels[1]
+                                value: root.diskActivityRate("writeBytesPerSecond")
+                            }
+                        }
+
+                        ResourceGroup {
+                            title: Strings.resourcesGroupNetwork
+                            glyph: Strings.glyphNetwork
+
+                            ResourceDetailRow {
+                                label: Strings.resourcesNetworkLabels[0]
+                                value: root.networkActivityRate("receiveBytesPerSecond")
+                            }
+
+                            ResourceDetailRow {
+                                label: Strings.resourcesNetworkLabels[1]
+                                value: root.networkActivityRate("transmitBytesPerSecond")
+                            }
+                        }
+
+                        ResourceGroup {
+                            title: Strings.resourcesGroupNpu
+                            glyph: Strings.glyphNpu
+
+                            NpuDetailRow {
+                                label: Strings.resourcesNpuLabels[0]
+                                value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.utilization, root.resourceStats.npuStats ? root.resourceStats.npuStats.status : "unavailable", value => Math.round(value) + "%")
+                            }
+
+                            NpuDetailRow {
+                                label: Strings.resourcesNpuLabels[1]
+                                value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.currentFrequencyMHz, root.resourceStats.npuStats ? root.resourceStats.npuStats.currentFrequencyStatus : "unavailable", value => value + " MHz")
+                            }
+
+                            NpuDetailRow {
+                                label: Strings.resourcesNpuLabels[2]
+                                value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.maxFrequencyMHz, root.resourceStats.npuStats ? root.resourceStats.npuStats.maxFrequencyStatus : "unavailable", value => value + " MHz")
+                            }
+
+                            NpuDetailRow {
+                                label: Strings.resourcesNpuLabels[3]
+                                value: root.detailValue(root.resourceStats.npuStats && root.resourceStats.npuStats.memoryUtilization, root.resourceStats.npuStats ? root.resourceStats.npuStats.memoryUtilizationStatus : "unavailable", value => value + "%")
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -764,7 +1169,7 @@ NotchSurface {
 
         x: root.open ? shape.x + root.body.x : root.width - Layout.ccHotZone
         width: root.open ? root.body.width : Layout.ccHotZone
-        height: root.open ? root.body.height : Layout.ccHotZone
+        height: root.open ? (root.holdMask ? Math.max(root.body.height, root.rootBody.height) : root.body.height) : Layout.ccHotZone
     }
 
     // Below the content, so the buttons get their own hover; while one has

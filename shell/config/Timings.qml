@@ -69,6 +69,8 @@ Singleton {
     readonly property int animFast: Motion.animFast
     readonly property int animNormal: Motion.animNormal
     readonly property int animSlow: Motion.animSlow
+    // Control center page switch: shape morph and page slide.
+    readonly property int ccPageMorph: Motion.animSlow
     readonly property int launcherMorph: Motion.launcherMorph
     // Clock card growing into the month (and back): the card and the notch
     // height take the whole span; the clock and the month each fade during
