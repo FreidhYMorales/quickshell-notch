@@ -14,6 +14,13 @@ export function serialiseHistory(history) {
   }));
 }
 
-export function parseHistory(_text, nextLocalId) {
-  return { history: [], nextLocalId: nextLocalId };
+// Saved records back as history entries, in order. Each gets a fresh
+// shell-local id from `nextLocalId` down (negative, like shell-made
+// notifications), so none meets an id the new DBus server hands out.
+export function parseHistory(text, nextLocalId) {
+  let id = nextLocalId;
+  const history = JSON.parse(text).map((record) =>
+    Object.assign({ id: id-- }, record)
+  );
+  return { history: history, nextLocalId: id };
 }
