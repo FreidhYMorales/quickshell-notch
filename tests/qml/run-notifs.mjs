@@ -99,3 +99,10 @@ export function saveDnd(dir, text) {
   mkdirSync(notch, { recursive: true });
   writeFileSync(join(notch, "dnd.json"), text);
 }
+
+// Saves a caffeine choice in the runtime directory the probe uses.
+export function saveCaffeine(dir, text) {
+  const notch = join(dir, "quickshell-notch");
+  mkdirSync(notch, { recursive: true });
+  writeFileSync(join(notch, "caffeine.json"), text);
+}

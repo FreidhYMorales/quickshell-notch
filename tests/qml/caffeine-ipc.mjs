@@ -1,10 +1,24 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const probe = fileURLToPath(new URL("./caffeine-ipc.qml", import.meta.url));
+// A runtime directory of its own: the shell keeps caffeine there, so the
+// session's real choice must neither start this probe nor be overwritten by
+// its toggles. The IPC calls share it to find the probe's instance; Wayland
+// is reached by the absolute socket path.
+const runtime = mkdtempSync(join(tmpdir(), "notch-caffeine-"));
 const env = Object.assign({}, process.env, {
+  XDG_RUNTIME_DIR: runtime,
+  XDG_STATE_HOME: join(runtime, "state"),
+  WAYLAND_DISPLAY: join(
+    process.env.XDG_RUNTIME_DIR,
+    process.env.WAYLAND_DISPLAY,
+  ),
   NOTCH_SMOKE: "0",
   QT_QPA_PLATFORM: "wayland",
   NO_COLOR: "1",
@@ -41,5 +55,6 @@ test("caffeine starts off and the IPC toggle turns it on and off", async () => {
     ]);
   } finally {
     shell.kill();
+    rmSync(runtime, { recursive: true, force: true });
   }
 });
