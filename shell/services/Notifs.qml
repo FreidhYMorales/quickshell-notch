@@ -8,6 +8,7 @@ import QtQuick
 import "../config"
 import "../logic/notifHistory.mjs" as NotifHistory
 import "../logic/notifQueue.mjs" as NotifQueue
+import "../logic/notifStore.mjs" as NotifStore
 
 // Owns the DBus notification server and the global toast queue. Every
 // notification is tracked so its actions and dismiss reach the app. The server
@@ -30,6 +31,9 @@ Singleton {
 
     // Something arrived since the last markSeen (drives the unread dot).
     property bool unread: false
+    // The history kept across shell restarts lives in the runtime directory:
+    // tmpfs, cleared on reboot, so notification content never reaches disk.
+    readonly property string storePath: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-notch/notifs.json"
 
     function toggleDnd() {
         dnd = !dnd;
@@ -122,6 +126,25 @@ Singleton {
         markSeen();
     }
 
+    // The saved history, restored as notifications the shell closes itself
+    // (the sending apps lost their link to it): no actions, local ids.
+    function restore() {
+        store.reload();
+        store.waitForJob();
+        if (!store.loaded)
+            return;
+        const restored = NotifStore.parseHistory(store.text(), nextLocalId);
+        nextLocalId = restored.nextLocalId;
+        for (const n of restored.history) {
+            const id = n.id;
+            n.actions = [];
+            n.dismiss = () => root.closed(id);
+        }
+        history = history.concat(restored.history);
+    }
+
+    Component.onCompleted: restore()
+
     function remember(notif) {
         history = NotifHistory.addToHistory(history, notif, Limits.historyCap);
     }
@@ -146,6 +169,14 @@ Singleton {
         function markSeen(): void {
             root.markSeen();
         }
+    }
+
+    FileView {
+        id: store
+
+        path: root.storePath
+        blockLoading: true
+        printErrors: false
     }
 
     LazyLoader {
