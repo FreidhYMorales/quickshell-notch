@@ -68,6 +68,7 @@
 56. [x] c05d78c As a user, I want my notification history to survive a shell restart or crash so that I do not lose notifications I have not read yet. Requires: #21
 57. [x] fa9d495 As a user, I want Do Not Disturb to stay on across shell restarts and reboots so that I am not interrupted after I chose silence. Requires: #17
 58. [x] f7229e4 As a user, I want caffeine to stay on when the shell restarts or crashes, and to reset only when the machine reboots, so that my screen does not lock in the middle of what I am watching. Requires: #19
+59. [ ] As the maintainer, I want every QML probe to run with temporary runtime and state directories so that `make check` never reads or overwrites my real notification history, Do Not Disturb or caffeine. Requires: #56, #57, #58
 
 ## Wallpaper work status
 
