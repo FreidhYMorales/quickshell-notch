@@ -30,7 +30,8 @@ Singleton {
     // directory, so it survives restarts and reboots.
     property bool dnd: false
     readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")
-    readonly property string dndPath: stateHome + "/quickshell-notch/dnd.json"
+    readonly property string dndDir: stateHome + "/quickshell-notch"
+    readonly property string dndPath: dndDir + "/dnd.json"
 
     // Something arrived since the last markSeen (drives the unread dot).
     property bool unread: false
@@ -158,6 +159,10 @@ Singleton {
         if (dndStore.loaded)
             dnd = NotifStore.parseDnd(dndStore.text());
     }
+    onDndChanged: {
+        if (!Flags.smoke)
+            dndDirMaker.running = true;
+    }
     onHistoryChanged: {
         if (!Flags.smoke)
             saveTimer.restart();
@@ -205,6 +210,20 @@ Singleton {
         path: root.dndPath
         blockLoading: true
         printErrors: false
+        onSaveFailed: console.warn("Notifs: cannot save " + path)
+    }
+
+    Process {
+        id: dndDirMaker
+
+        command: ["mkdir", "-p", root.dndDir]
+        onExited: code => {
+            if (code !== 0)
+                return console.warn("Notifs: cannot create " + root.dndDir);
+            dndStore.setText(JSON.stringify({
+                dnd: root.dnd
+            }));
+        }
     }
 
     Timer {
