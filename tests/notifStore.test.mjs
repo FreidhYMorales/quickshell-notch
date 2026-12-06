@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseHistory, serialiseHistory } from "../shell/logic/notifStore.mjs";
+import {
+  parseDnd,
+  parseHistory,
+  serialiseHistory,
+} from "../shell/logic/notifStore.mjs";
 
 test("serialiseHistory keeps what the list shows, newest first, without live objects", () => {
   const history = [
@@ -149,4 +153,25 @@ test("parseHistory keeps only well-formed entries and only their known fields", 
     ],
     nextLocalId: -2,
   });
+});
+
+test("parseDnd reads back the saved choice", () => {
+  assert.equal(parseDnd('{"dnd":true}'), true);
+  assert.equal(parseDnd('{"dnd":false}'), false);
+});
+
+test("parseDnd treats anything else as off", () => {
+  for (
+    const text of [
+      "",
+      "not json {",
+      "null",
+      "true",
+      '{"dnd":"true"}',
+      '{"dnd":1}',
+      "[true]",
+    ]
+  ) {
+    assert.equal(parseDnd(text), false, text);
+  }
 });
