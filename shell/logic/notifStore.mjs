@@ -13,3 +13,7 @@ export function serialiseHistory(history) {
     urgency: n.urgency,
   }));
 }
+
+export function parseHistory(_text, nextLocalId) {
+  return { history: [], nextLocalId: nextLocalId };
+}
