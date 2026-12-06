@@ -38,3 +38,4 @@ Risk: none
 - L1 request: "si, vamos con la 58"
 - Decision (from the persistence research agreed before #56): caffeine uses the runtime directory, so it resets on reboot.
 - Assumption: "the last choice" covers every entry point (tile and the `caffeine toggle|on|off` IPC keybind).
+- Stop (rule 3), `make check` on 555ba2c: exit 2. `tests/qml/caffeine-ipc.mjs` (existing) failed with states `['caffeine: true', ...]` instead of starting `false`: it runs the shell without smoke mode on the session's real `XDG_RUNTIME_DIR`, so it now reads the user's real caffeine choice (on at the time) and its two toggles write that file. Fixing it means changing an existing test (give it a temporary runtime directory, shared with its `qs ipc call`); waiting for the user's approval.
