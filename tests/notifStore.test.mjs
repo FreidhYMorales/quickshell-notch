@@ -99,3 +99,54 @@ test("parseHistory continues from the shell's next local id", () => {
   assert.deepEqual(restored.history.map((n) => n.id), [-5, -6]);
   assert.equal(restored.nextLocalId, -7);
 });
+
+test("parseHistory starts empty on text that is not a saved list", () => {
+  for (const text of ["", "not json {", '{"summary":"x"}', "null", "42"]) {
+    assert.deepEqual(
+      parseHistory(text, -1),
+      { history: [], nextLocalId: -1 },
+      text,
+    );
+  }
+});
+
+test("parseHistory keeps only well-formed entries and only their known fields", () => {
+  const text = JSON.stringify([
+    null,
+    { appName: "kitty", body: "", appIcon: "", image: "", urgency: 1 },
+    { appName: 3, summary: "x", body: "", appIcon: "", image: "", urgency: 1 },
+    {
+      appName: "a",
+      summary: "b",
+      body: "",
+      appIcon: "",
+      image: "",
+      urgency: 7,
+    },
+    {
+      id: 99,
+      appName: "Vesktop",
+      summary: "New message",
+      body: "see you at 5",
+      appIcon: "",
+      image: "",
+      urgency: 0,
+      dismiss: "x",
+    },
+  ]);
+
+  assert.deepEqual(parseHistory(text, -1), {
+    history: [
+      {
+        id: -1,
+        appName: "Vesktop",
+        summary: "New message",
+        body: "see you at 5",
+        appIcon: "",
+        image: "",
+        urgency: 0,
+      },
+    ],
+    nextLocalId: -2,
+  });
+});
