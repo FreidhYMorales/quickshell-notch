@@ -36,3 +36,10 @@ Risk: none
 
 - L1 request: "si, vamos con la 57"
 - Assumption: "survives" means the last choice made, from any entry point (tile, subpage pill, IPC keybind); the state directory follows Idle's resolution.
+- Test list approved by the user (tests 1-5 automated, 6 manual).
+- Red → green pairs: ea1fe4b → de837d0 (parseDnd), fed20fa → d673880 (start with the saved choice; the centre store now takes Notifs.dnd at completion, since it only listened for changes: without that sync the probe showed notifs=true centre=false), 018db0f → fa9d495 (save the choice as it changes).
+- Characterization: b9eda29 (missing or garbage choice starts off, toggling saves {"dnd":true}) passed on the existing code. fd2f7ac (smoke runs leave the choice alone) also passed at once: the smoke guards landed with d673880 and fa9d495 ahead of their test, a Strict TDD deviation. Mutants checked instead: without the read guard the probe shows notifs=true centre=true; without the write guard the saved choice becomes {"dnd":true}; both fail fd2f7ac.
+- Test harness: the notifs probe runner now points XDG_STATE_HOME at its temporary directory, so no probe touches the real state.
+- Test command: `make check` passed on fd2f7ac (exit 0, "smoke: config loaded"); notifs probes: 13 pass, 0 fail.
+- Manual (test 6): the user restarted the live shell with DND on; the tile stayed on and a normal notification showed no toast. Confirmed by the user.
+- Risk: none
