@@ -4,9 +4,12 @@
 # removed when the command ends. Its exit code is the command's.
 set -u
 
-base=$(mktemp -d "${TMPDIR:-/tmp}/notch-probes-XXXXXX") || exit 1
+# Short paths on purpose: the linked Hyprland socket sits at
+# <runtime>/hypr/<61-character signature>/.socket.sock, and a Unix socket path
+# must stay under 108 bytes (a long $TMPDIR would break it).
+base=$(mktemp -d /tmp/np-XXXXXX) || exit 1
 trap 'rm -rf "$base"' EXIT INT TERM
-mkdir -m 700 "$base/runtime" "$base/state"
+mkdir -m 700 "$base/r" "$base/s"
 
 # The session's sockets (Wayland, Hyprland, PipeWire, the bus, ...) stay
 # reachable through links; the shell's own entries (its instances and its
@@ -18,7 +21,7 @@ if [ -n "$real" ] && [ -d "$real" ]; then
         case ${entry##*/} in
             quickshell | quickshell-notch) continue ;;
         esac
-        ln -s "$entry" "$base/runtime/"
+        ln -s "$entry" "$base/r/"
     done
 fi
 
@@ -43,4 +46,4 @@ exec "$real_qs" "\$@"
 SHIM
 chmod 755 "$base/bin/qs"
 
-PATH="$base/bin:$PATH" XDG_RUNTIME_DIR="$base/runtime" XDG_STATE_HOME="$base/state" "$@"
+PATH="$base/bin:$PATH" XDG_RUNTIME_DIR="$base/r" XDG_STATE_HOME="$base/s" "$@"
