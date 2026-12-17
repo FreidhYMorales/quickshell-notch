@@ -4,9 +4,10 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("Escape leaves the theme view for the commands unchanged", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-back-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-back-"));
   try {
     mkdirSync(join(dir, "quickshell-notch"), { recursive: true });
     writeFileSync(

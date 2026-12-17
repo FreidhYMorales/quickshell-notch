@@ -12,13 +12,14 @@ import {
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const script = fileURLToPath(
   new URL("../scripts/install-sddm-theme.py", import.meta.url),
 );
 
 test("installs a separate theme pointing to shared data without touching the existing theme", () => {
-  const base = mkdtempSync("/tmp/opencode/sddm-install-");
+  const base = mkdtempSync(join(tmpdir(), "sddm-install-"));
   const themes = join(base, "themes");
   const data = join(base, "data");
   mkdirSync(themes);
@@ -49,7 +50,7 @@ test("installs a separate theme pointing to shared data without touching the exi
 });
 
 test("refuses to overwrite an existing theme", () => {
-  const base = mkdtempSync("/tmp/opencode/sddm-install-existing-");
+  const base = mkdtempSync(join(tmpdir(), "sddm-install-existing-"));
   const themes = join(base, "themes");
   const data = join(base, "data");
   mkdirSync(themes);
@@ -69,7 +70,7 @@ test("refuses to overwrite an existing theme", () => {
 });
 
 test("does not create a theme when shared configuration is missing", () => {
-  const base = mkdtempSync("/tmp/opencode/sddm-install-missing-");
+  const base = mkdtempSync(join(tmpdir(), "sddm-install-missing-"));
   const themes = join(base, "themes");
   const data = join(base, "data");
   mkdirSync(themes);
@@ -82,7 +83,7 @@ test("does not create a theme when shared configuration is missing", () => {
 });
 
 test("theme directories remain traversable with a restrictive umask", () => {
-  const base = mkdtempSync("/tmp/opencode/sddm-install-umask-");
+  const base = mkdtempSync(join(tmpdir(), "sddm-install-umask-"));
   const themes = join(base, "themes");
   const data = join(base, "data");
   mkdirSync(themes);

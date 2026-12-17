@@ -9,9 +9,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("successful recording save shows a notification", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-saved-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-saved-"));
   try {
     writeFileSync(
       join(dir, "gpu-screen-recorder"),

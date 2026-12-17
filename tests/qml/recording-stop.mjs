@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("stopping recording hides the notch indicator", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-stop-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-stop-"));
   try {
     writeFileSync(
       join(dir, "gpu-screen-recorder"),

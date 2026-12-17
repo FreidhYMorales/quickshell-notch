@@ -11,13 +11,14 @@ import {
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const script = fileURLToPath(
   new URL("../scripts/update-sddm-theme.py", import.meta.url),
 );
 
 test("updates notch-lock while preserving the old theme and silent", () => {
-  const base = mkdtempSync("/tmp/opencode/sddm-update-");
+  const base = mkdtempSync(join(tmpdir(), "sddm-update-"));
   const themes = join(base, "themes");
   const data = join(base, "data");
   const old = join(themes, "notch-lock");
@@ -52,7 +53,7 @@ test("updates notch-lock while preserving the old theme and silent", () => {
 });
 
 test("refuses to overwrite an existing backup", () => {
-  const base = mkdtempSync("/tmp/opencode/sddm-update-existing-");
+  const base = mkdtempSync(join(tmpdir(), "sddm-update-existing-"));
   const themes = join(base, "themes");
   const data = join(base, "data");
   mkdirSync(themes);
@@ -70,7 +71,7 @@ test("refuses to overwrite an existing backup", () => {
 });
 
 test("refuses a different shared configuration link", () => {
-  const base = mkdtempSync("/tmp/opencode/sddm-update-link-");
+  const base = mkdtempSync(join(tmpdir(), "sddm-update-link-"));
   const themes = join(base, "themes");
   const data = join(base, "data");
   mkdirSync(themes);

@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const qs = spawnSync("which", ["qs"], { encoding: "utf8" }).stdout.trim();
 
@@ -39,7 +40,7 @@ printf '%s\\n' "$1" >> "$HOOK_LOG"
 `;
 
 test("a video wallpaper is themed from its middle frame", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-video-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-video-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const cache = join(dir, "cache");

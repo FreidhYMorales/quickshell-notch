@@ -2,9 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 test("smoke mode never invokes df even with an open control center", () => {
-  const dir = mkdtempSync("/tmp/opencode/cc-df-smoke-");
+  const dir = mkdtempSync(join(tmpdir(), "cc-df-smoke-"));
   const log = `${dir}/calls`;
   try {
     writeFileSync(`${dir}/df`, `#!/bin/sh\ntouch "${log}"\n`, { mode: 0o755 });

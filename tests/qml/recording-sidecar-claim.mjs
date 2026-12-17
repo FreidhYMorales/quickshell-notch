@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("sidecar claim refuses existing files and creates a free target", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-sidecar-claim-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-sidecar-claim-"));
   try {
     const source = join(dir, "owned source");
     const occupied = join(dir, "existing.ts");

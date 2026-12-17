@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const qs = spawnSync("which", ["qs"], { encoding: "utf8" }).stdout.trim();
 
@@ -41,7 +42,7 @@ printf '%s' "$in" > "$out"
 `;
 
 test("going back to a video during another one's extraction keeps its colour", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-warmup-video-back-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-warmup-video-back-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

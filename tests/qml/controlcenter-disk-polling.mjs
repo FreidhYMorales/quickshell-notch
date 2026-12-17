@@ -2,9 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 test("disk activity samples while the control center is open", () => {
-  const dir = mkdtempSync("/tmp/opencode/cc-disk-polling-");
+  const dir = mkdtempSync(join(tmpdir(), "cc-disk-polling-"));
   try {
     writeFileSync(
       `${dir}/mountinfo`,

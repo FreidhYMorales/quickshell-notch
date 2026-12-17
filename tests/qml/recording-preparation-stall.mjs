@@ -9,12 +9,13 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 // Installs `name` as a fake that stalls when its arguments match `stalls`
 // (a shell case pattern) and otherwise runs the real tool. `before` runs
 // first, so a fake can produce output and then stall.
 function expectStallReported(name, stalls, before = "") {
-  const dir = mkdtempSync("/tmp/opencode/notch-preparation-stall-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-preparation-stall-"));
   try {
     writeFileSync(
       join(dir, name),

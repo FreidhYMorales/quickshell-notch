@@ -4,9 +4,10 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("recorder that never becomes ready is terminated and reported", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-ready-timeout-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-ready-timeout-"));
   try {
     writeFileSync(
       join(dir, "gpu-screen-recorder"),

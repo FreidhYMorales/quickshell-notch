@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("missing directory creator reports failure without starting capture", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-mkdir-missing-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-mkdir-missing-"));
   try {
     for (
       const name of [

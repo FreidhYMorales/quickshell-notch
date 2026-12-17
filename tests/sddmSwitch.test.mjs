@@ -11,13 +11,14 @@ import {
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const script = fileURLToPath(
   new URL("../scripts/sddm-theme-switch.py", import.meta.url),
 );
 
 test("activation and recovery preserve the original configuration", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-switch-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-switch-"));
   const old = join(dir, "deadlock.conf");
   const override = join(dir, "zz-notch-lock.conf");
   writeFileSync(old, "[Theme]\nCurrent=silent\n");
@@ -37,7 +38,7 @@ test("activation and recovery preserve the original configuration", () => {
 });
 
 test("restore refuses to overwrite a previous backup and preserves the active override", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-switch-backup-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-switch-backup-"));
   const run = (action) =>
     spawnSync("python3", [script, action, dir], { encoding: "utf8" });
   assert.equal(run("activate").status, 0);
@@ -53,7 +54,7 @@ test("restore refuses to overwrite a previous backup and preserves the active ov
 });
 
 test("refuses to replace or disable a foreign override", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-switch-existing-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-switch-existing-"));
   const override = join(dir, "zz-notch-lock.conf");
   writeFileSync(override, "custom content\n");
   for (const action of ["activate", "restore"]) {

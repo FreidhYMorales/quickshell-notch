@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 // A matugen whose app-facing run writes a light colors.json under
 // --mode light, while every dry-run prints the dark palette.
@@ -37,7 +38,7 @@ printf '%s\\n' "$1" >> "$HOOK_LOG"
 `;
 
 test("in light the notch accents come from a dark dry-run, not the light colors.json", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-variant-notch-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-variant-notch-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

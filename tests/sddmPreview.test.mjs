@@ -4,13 +4,14 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const script = fileURLToPath(
   new URL("../scripts/test-sddm.sh", import.meta.url),
 );
 
 test("synced preview supplies staged configuration without installing a theme", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-preview-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-preview-"));
   const state = join(dir, "state");
   const stage = join(state, "quickshell-notch", "sddm");
   const bin = join(dir, "bin");
@@ -34,7 +35,7 @@ test("synced preview supplies staged configuration without installing a theme", 
 });
 
 test("synced preview reports missing staged data", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-preview-empty-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-preview-empty-"));
   const result = spawnSync("sh", [script, "--synced"], {
     encoding: "utf8",
     timeout: 1500,
@@ -45,7 +46,7 @@ test("synced preview reports missing staged data", () => {
 });
 
 test("synced preview reads the explicitly configured shared directory", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-preview-shared-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-preview-shared-"));
   const shared = join(dir, "shared");
   const bin = join(dir, "bin");
   mkdirSync(shared);

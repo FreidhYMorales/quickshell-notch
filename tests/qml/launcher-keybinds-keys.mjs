@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const binds = [];
 for (let i = 1; i <= 12; i++) {
@@ -12,7 +13,7 @@ for (let i = 1; i <= 12; i++) {
 const rows = JSON.stringify(binds);
 
 test("the keybinds cursor follows the arrows and Esc leaves", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-keybinds-keys-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-keybinds-keys-"));
   const bin = join(dir, "bin");
   try {
     mkdirSync(bin, { recursive: true });

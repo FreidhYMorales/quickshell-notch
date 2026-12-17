@@ -2,9 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 test("resource polling follows the open monitors until the last closes", () => {
-  const dir = mkdtempSync("/tmp/opencode/cc-resource-lifecycle-");
+  const dir = mkdtempSync(join(tmpdir(), "cc-resource-lifecycle-"));
   try {
     writeFileSync(`${dir}/stat`, "cpu 100 0 0 100 0 0 0 0 0 0\n");
     const result = spawnSync("qs", [

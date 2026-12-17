@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("recording control shows a stop icon while recording", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-stop-icon-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-stop-icon-"));
   try {
     writeFileSync(
       join(dir, "gpu-screen-recorder"),

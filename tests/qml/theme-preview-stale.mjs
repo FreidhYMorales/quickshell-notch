@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const qs = spawnSync("which", ["qs"], { encoding: "utf8" }).stdout.trim();
 
@@ -29,7 +30,7 @@ printf '%s\\n' "$1" >> "$HOOK_LOG"
 `;
 
 test("a wallpaper commit drops the previews still in flight", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-preview-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-preview-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

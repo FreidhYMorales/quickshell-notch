@@ -9,9 +9,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("failure to reserve an output file is reported", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-reserve-failure-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-reserve-failure-"));
   try {
     writeFileSync(
       join(dir, "mktemp"),

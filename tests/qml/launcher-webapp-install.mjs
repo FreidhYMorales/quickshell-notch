@@ -10,9 +10,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("installing runs the helper with the name and URL as separate arguments and confirms it", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-webapp-install-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-webapp-install-"));
   const bin = join(dir, "bin");
   const argsFile = join(dir, "args");
   try {

@@ -4,12 +4,13 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const rows =
   `[{"modmask":64,"key":"RETURN","description":"Open Terminal"},{"modmask":4,"key":"Q","description":""},{"modmask":12,"key":"F","description":"Toggle Fullscreen Window"}]`;
 
 function probe(mode) {
-  const dir = mkdtempSync("/tmp/opencode/notch-keybinds-view-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-keybinds-view-"));
   const bin = join(dir, "bin");
   const fake = `#!/bin/sh
 if [ "$NOTCH_FAKE_KEYBINDS" = "fail" ]; then

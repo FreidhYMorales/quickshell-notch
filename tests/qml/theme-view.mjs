@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const matugen = `#!/bin/sh
 printf '%s\\n' "$*" >> "$MATUGEN_LOG"
@@ -19,7 +20,7 @@ esac
 `;
 
 test("the theme view lists the modes, marks the active one and closes on choose", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-view-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-view-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

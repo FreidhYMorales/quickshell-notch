@@ -4,12 +4,13 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const rows =
   `[{"modmask":64,"key":"RETURN","description":"Open Terminal"},{"modmask":12,"key":"F","description":"Toggle Fullscreen Window"},{"modmask":64,"key":"B","description":"Open or focus Browser"}]`;
 
 test("typing narrows the keybinds rows without resizing the notch", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-keybinds-filter-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-keybinds-filter-"));
   const bin = join(dir, "bin");
   try {
     mkdirSync(bin, { recursive: true });

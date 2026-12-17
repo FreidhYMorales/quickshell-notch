@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 // Resolved before PATH is emptied, so the test never depends on a system
 // directory that might happen to ship a helper.
@@ -13,7 +14,7 @@ const qs = process.env.PATH.split(":")
 
 test("a missing helper shows it as unavailable instead of hanging", () => {
   assert.ok(qs, "qs not found on PATH");
-  const dir = mkdtempSync("/tmp/opencode/notch-webapp-missing-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-webapp-missing-"));
   const bin = join(dir, "bin");
   try {
     // PATH holds one empty directory: no helper can be found, here or in any

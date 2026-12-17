@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("missing workspace creator reports failure", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-workspace-missing-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-workspace-missing-"));
   try {
     for (
       const name of ["dbus-run-session", "dbus-daemon", "sh", "python3", "qs"]

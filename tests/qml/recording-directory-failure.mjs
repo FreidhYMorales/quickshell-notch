@@ -9,9 +9,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("an uncreatable recording directory reports failure", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-dir-failure-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-dir-failure-"));
   try {
     const blocked = join(dir, "blocked");
     writeFileSync(blocked, "keep existing file");

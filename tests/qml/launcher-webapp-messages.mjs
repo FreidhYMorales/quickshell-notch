@@ -4,9 +4,10 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("missing name and invalid URL are identified without installing", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-webapp-messages-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-webapp-messages-"));
   const marker = join(dir, "ran");
   try {
     writeFileSync(

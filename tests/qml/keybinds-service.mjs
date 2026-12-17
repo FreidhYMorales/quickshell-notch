@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const fakeHyprctl = `#!/bin/sh
 if [ "$NOTCH_FAKE_KEYBINDS" = "fail" ]; then
@@ -14,7 +15,7 @@ printf '%s' '[{"modmask":64,"key":"RETURN","description":"Open Terminal"},{"modm
 `;
 
 function probe(mode) {
-  const dir = mkdtempSync("/tmp/opencode/notch-keybinds-service-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-keybinds-service-"));
   const bin = join(dir, "bin");
   try {
     mkdirSync(bin, { recursive: true });

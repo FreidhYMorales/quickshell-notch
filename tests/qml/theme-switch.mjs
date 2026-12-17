@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const qs = spawnSync("which", ["qs"], { encoding: "utf8" }).stdout.trim();
 
@@ -20,7 +21,7 @@ esac
 `;
 
 test("Tab and a click slide the Light/Dark switch in the theme view", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-switch-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-switch-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

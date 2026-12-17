@@ -10,9 +10,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("first run imports the old shell's wallpapers and leaves its files untouched", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-wallpaper-import-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-wallpaper-import-"));
   const old = join(dir, "quickshell");
   const oldDefault = "/w/arch.png\n";
   const oldScreens = '{"DP-1":"/w/loop.mp4"}';

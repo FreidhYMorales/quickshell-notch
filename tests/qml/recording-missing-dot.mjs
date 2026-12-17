@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("missing recorder leaves no red dot", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-missing-dot-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-missing-dot-"));
   try {
     for (
       const name of [
