@@ -28,17 +28,22 @@ fi
 # A `qs` stand-in first on PATH: it refuses to start the shell on the real
 # runtime or state directory (also when a probe unsets them, since qs then
 # falls back to the real ones) and names the probe; otherwise it runs the
-# real qs.
-real_state=${XDG_STATE_HOME:-$HOME/.local/state}
+# real qs. Directories are compared by what they resolve to (`realpath -m`
+# follows links and `.`/`..` steps, and accepts a path that does not exist
+# yet), so another spelling of a real directory is refused too.
+resolve() { if [ -n "$1" ]; then realpath -m -- "$1"; fi; }
+real_runtime=$(resolve "$real")
+real_state=$(resolve "${XDG_STATE_HOME:-$HOME/.local/state}")
 real_qs=$(command -v qs || true)
 mkdir "$base/bin"
 cat >"$base/bin/qs" <<SHIM
 #!/bin/sh
-if [ "\${XDG_RUNTIME_DIR:-$real}" = "$real" ]; then
+resolve() { if [ -n "\$1" ]; then realpath -m -- "\$1"; fi; }
+if [ "\$(resolve "\${XDG_RUNTIME_DIR:-$real}")" = "$real_runtime" ]; then
     echo "isolate-probes: qs started on the real runtime directory: \$*" >&2
     exit 97
 fi
-if [ "\${XDG_STATE_HOME:-\$HOME/.local/state}" = "$real_state" ]; then
+if [ "\$(resolve "\${XDG_STATE_HOME:-\$HOME/.local/state}")" = "$real_state" ]; then
     echo "isolate-probes: qs started on the real state directory: \$*" >&2
     exit 97
 fi
