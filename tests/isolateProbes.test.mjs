@@ -2,9 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -26,14 +28,14 @@ function session() {
   };
 }
 
-function isolated(real, script) {
+function isolated(real, script, extraEnv = {}) {
   spawnSync("mkdir", ["-p", real.runtime, real.state]);
   return spawnSync(wrapper, ["sh", "-c", script], {
     encoding: "utf8",
     env: Object.assign({}, process.env, {
       XDG_RUNTIME_DIR: real.runtime,
       XDG_STATE_HOME: real.state,
-    }),
+    }, extraEnv),
   });
 }
 
@@ -79,6 +81,58 @@ test("the session's sockets stay reachable, the shell's own state does not", () 
       "bus hypr pipewire-0 wayland-1 ",
       "waylandpipewirebushypr",
     ]);
+  } finally {
+    rmSync(real.root, { recursive: true, force: true });
+  }
+});
+
+// The probes' `qs`, standing in for the real one: it reports how it was run.
+function fakeQs(real) {
+  const bin = join(real.root, "bin");
+  mkdirSync(bin);
+  writeFileSync(
+    join(bin, "qs"),
+    '#!/bin/sh\necho "real qs: $*"\n',
+  );
+  chmodSync(join(bin, "qs"), 0o755);
+  return { PATH: bin + ":" + process.env.PATH };
+}
+
+test("qs runs inside the wrapper, but never on the real runtime or state directory", () => {
+  const real = session();
+  try {
+    mkdirSync(join(real.runtime, "hypr"), { recursive: true });
+    writeFileSync(join(real.runtime, "hypr", "socket"), "hypr");
+    const path = fakeQs(real);
+
+    const fine = isolated(real, "qs -p probe-a.qml", path);
+    assert.equal(fine.status, 0, fine.stdout + fine.stderr);
+    assert.equal(fine.stdout, "real qs: -p probe-a.qml\n");
+
+    const onRuntime = isolated(
+      real,
+      `XDG_RUNTIME_DIR="${real.runtime}" qs -p probe-b.qml`,
+      path,
+    );
+    assert.notEqual(onRuntime.status, 0);
+    assert.equal(onRuntime.stdout, "");
+    assert.match(onRuntime.stderr, /real runtime directory.*probe-b\.qml/);
+
+    const onState = isolated(
+      real,
+      `XDG_STATE_HOME="${real.state}" qs -p probe-c.qml`,
+      path,
+    );
+    assert.notEqual(onState.status, 0);
+    assert.equal(onState.stdout, "");
+    assert.match(onState.stderr, /real state directory.*probe-c\.qml/);
+
+    // Removing the isolated directory never follows its links into the
+    // session.
+    assert.equal(
+      readFileSync(join(real.runtime, "hypr", "socket"), "utf8"),
+      "hypr",
+    );
   } finally {
     rmSync(real.root, { recursive: true, force: true });
   }
