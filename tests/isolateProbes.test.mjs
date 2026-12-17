@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -110,6 +110,57 @@ test("every hidden entry of the session is linked, the shell's own directories a
     rmSync(real.root, { recursive: true, force: true });
   }
 });
+
+// Runs the wrapper in its own process group, as a terminal would, and sends
+// the group `signal` once the command has started; resolves with how the
+// wrapper ended and the temporary runtime directory it had made.
+function interrupted(real, signal) {
+  spawnSync("mkdir", ["-p", real.runtime, real.state]);
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      wrapper,
+      ["sh", "-c", 'echo "$XDG_RUNTIME_DIR"; exec sleep 30'],
+      {
+        detached: true,
+        env: Object.assign({}, process.env, {
+          XDG_RUNTIME_DIR: real.runtime,
+          XDG_STATE_HOME: real.state,
+        }),
+      },
+    );
+    let runtime = "";
+    const timer = setTimeout(() => {
+      process.kill(-child.pid, "SIGKILL");
+      reject(new Error("the wrapper did not stop after " + signal));
+    }, 10000);
+    child.stdout.on("data", (data) => {
+      if (runtime) {
+        return;
+      }
+      runtime = data.toString().trim();
+      process.kill(-child.pid, signal);
+    });
+    child.on("close", (code, sig) => {
+      clearTimeout(timer);
+      resolve({ code, sig, runtime });
+    });
+  });
+}
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  test(`an interrupted wrapper (${signal}) removes its directories and does not succeed`, async () => {
+    const real = session();
+    try {
+      const { code, sig, runtime } = await interrupted(real, signal);
+      assert.notEqual(runtime, "");
+      assert.ok(code !== 0 || sig !== null, `code ${code}, signal ${sig}`);
+      assert.equal(existsSync(runtime), false, runtime);
+      assert.equal(existsSync(join(runtime, "..")), false, runtime + "/..");
+    } finally {
+      rmSync(real.root, { recursive: true, force: true });
+    }
+  });
+}
 
 // The probes' `qs`, standing in for the real one: it reports how it was run.
 function fakeQs(real) {
