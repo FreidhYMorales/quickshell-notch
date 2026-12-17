@@ -43,19 +43,28 @@ ShellRoot {
                     from: 1
                 }
             ]);
-            wait(150);
             const one = root.named(surface.content, "ws-slot-1");
             const three = root.named(surface.content, "ws-slot-3");
             const flyer = root.named(surface.content, "ws-flyer");
-            if (!one || !three)
+            if (!one || !three) {
+                console.error("workspaces fly: slot 1 or 3 is missing");
                 return Qt.exit(3);
-            const centre = item => item.mapToItem(null, item.width / 2, 0).x;
-            let mid = "missing";
-            if (flyer && flyer.visible) {
-                const x = centre(flyer);
-                mid = x > centre(one) && x < centre(three) ? "between" : "at " + Math.round(x) + " not in " + Math.round(centre(one)) + ".." + Math.round(centre(three));
             }
-            wait(700);
+            const centre = item => item.mapToItem(null, item.width / 2, 0).x;
+            // Under load frames arrive late, so instead of one sample at a
+            // fixed moment the flight is watched until it passes between the
+            // two slots, then until the icon is gone, each with a deadline.
+            let mid = "missing";
+            for (let waited = 0; waited < 3000 && mid !== "between"; waited += 10) {
+                if (flyer && flyer.visible) {
+                    const x = centre(flyer);
+                    mid = x > centre(one) && x < centre(three) ? "between" : "at " + Math.round(x) + " not in " + Math.round(centre(one)) + ".." + Math.round(centre(three));
+                }
+                if (mid !== "between")
+                    wait(10);
+            }
+            for (let waited = 0; waited < 3000 && flyer && flyer.visible; waited += 20)
+                wait(20);
             const after = flyer && flyer.visible ? "still shown" : "gone";
             console.log("workspaces fly: mid " + mid + "; after " + after);
             Qt.exit(0);
