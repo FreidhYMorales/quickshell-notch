@@ -8,6 +8,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -133,6 +134,55 @@ test("qs runs inside the wrapper, but never on the real runtime or state directo
       readFileSync(join(real.runtime, "hypr", "socket"), "utf8"),
       "hypr",
     );
+  } finally {
+    rmSync(real.root, { recursive: true, force: true });
+  }
+});
+
+test("qs is refused on the real directories however a probe spells them", () => {
+  const real = session();
+  try {
+    const path = fakeQs(real);
+    spawnSync("mkdir", [
+      "-p",
+      real.runtime,
+      real.state,
+      join(real.root, "sub"),
+    ]);
+    symlinkSync(real.runtime, join(real.root, "runtime-link"));
+    symlinkSync(real.state, join(real.root, "state-link"));
+    const spellings = (dir, link) => [
+      dir + "/",
+      join(real.root, ".") + "/" + dir.split("/").pop(),
+      join(real.root, "sub") + "/../" + dir.split("/").pop(),
+      link,
+    ];
+    for (
+      const [variable, dir, link, words] of [
+        [
+          "XDG_RUNTIME_DIR",
+          real.runtime,
+          join(real.root, "runtime-link"),
+          "runtime",
+        ],
+        ["XDG_STATE_HOME", real.state, join(real.root, "state-link"), "state"],
+      ]
+    ) {
+      for (const spelling of spellings(dir, link)) {
+        const result = isolated(
+          real,
+          `${variable}="${spelling}" qs -p probe-d.qml`,
+          path,
+        );
+        assert.equal(result.status, 97, variable + "=" + spelling);
+        assert.equal(result.stdout, "", variable + "=" + spelling);
+        assert.match(
+          result.stderr,
+          new RegExp("real " + words + " directory.*probe-d\\.qml"),
+          variable + "=" + spelling,
+        );
+      }
+    }
   } finally {
     rmSync(real.root, { recursive: true, force: true });
   }
