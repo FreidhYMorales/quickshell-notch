@@ -12,9 +12,11 @@ test("early countdown wake-ups never start capture before five seconds", () => {
       join(dir, "gpu-screen-recorder"),
       `#!/usr/bin/python3
 import os, sys, time
+# The start time is written before the readiness file the shell waits for,
+# so it is on disk by the time the probe sees the capture running.
+open(os.environ['CAPTURE_LOG'], 'w').write(str(int(time.time() * 1000)))
 if '-write-first-frame-ts' in sys.argv:
     open(sys.argv[sys.argv.index('-o') + 1] + '.ts', 'w').write('123 456\\n')
-open(os.environ['CAPTURE_LOG'], 'w').write(str(int(time.time() * 1000)))
 time.sleep(10)
 `,
       { mode: 0o755 },
@@ -30,10 +32,10 @@ time.sleep(10)
     const began = /countdown early: began (\d+)/.exec(output);
     assert.ok(began, output);
     const started = Number(readFileSync(join(dir, "capture.log"), "utf8"));
-    assert.ok(
-      started - Number(began[1]) >= 5000,
-      "capture started after " + (started - Number(began[1])) + " ms",
-    );
+    const delta = started - Number(began[1]);
+    assert.ok(delta >= 5000, "capture started after " + delta + " ms");
+    // Nor much later: a digit held for an extra wake-up would stretch it.
+    assert.ok(delta < 5500, "capture started only after " + delta + " ms");
     assert.match(output, /countdown early: digits 5,4,3,2,1,0/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

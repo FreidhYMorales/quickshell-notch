@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import Quickshell
+import Quickshell.Io
 
 // Begins a countdown and wakes the recorder's countdown up early, as a timer
 // can under load: the digit must hold and capture must wait for five real
@@ -15,6 +16,15 @@ ShellRoot {
         function onCountdownChanged() {
             root.digits.push(root.recorder.countdown);
         }
+    }
+
+    // The fake recorder writes its start time once it really runs; the probe
+    // must not exit and kill it before that.
+    FileView {
+        id: captureLog
+        path: Quickshell.env("CAPTURE_LOG")
+        blockLoading: true
+        printErrors: false
     }
 
     TestCase {
@@ -39,6 +49,12 @@ ShellRoot {
             if (!root.recorder.recording) {
                 console.error("countdown early: capture never started");
                 return Qt.exit(1);
+            }
+            for (let waited = 0; waited < 5000; waited += 50) {
+                captureLog.reload();
+                if (captureLog.text().length > 0)
+                    break;
+                wait(50);
             }
             console.log("countdown early: digits " + root.digits.join(","));
             Qt.exit(0);
