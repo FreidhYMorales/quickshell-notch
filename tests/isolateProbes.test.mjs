@@ -137,3 +137,49 @@ test("qs runs inside the wrapper, but never on the real runtime or state directo
     rmSync(real.root, { recursive: true, force: true });
   }
 });
+
+const repo = fileURLToPath(new URL("..", import.meta.url));
+
+test("make smoke starts qs away from the real runtime and state directories", () => {
+  const real = session();
+  try {
+    spawnSync("mkdir", ["-p", real.runtime, real.state]);
+    const bin = join(real.root, "bin");
+    const log = join(real.root, "qs.log");
+    mkdirSync(bin);
+    writeFileSync(
+      join(bin, "qs"),
+      `#!/bin/sh\necho "$XDG_RUNTIME_DIR|$XDG_STATE_HOME" >"${log}"\n`,
+    );
+    chmodSync(join(bin, "qs"), 0o755);
+    const env = Object.assign({}, process.env, {
+      PATH: bin + ":" + process.env.PATH,
+      XDG_RUNTIME_DIR: real.runtime,
+      XDG_STATE_HOME: real.state,
+    });
+    delete env.MAKEFLAGS;
+    delete env.MAKELEVEL;
+    const result = spawnSync("make", ["--no-print-directory", "smoke"], {
+      cwd: repo,
+      encoding: "utf8",
+      env,
+      timeout: 20000,
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const [runtime, state] = readFileSync(log, "utf8").trim().split("|");
+    assert.notEqual(runtime, real.runtime);
+    assert.notEqual(state, real.state);
+  } finally {
+    rmSync(real.root, { recursive: true, force: true });
+  }
+});
+
+test("make qml-test runs its probes through the wrapper", () => {
+  const result = spawnSync("make", ["--no-print-directory", "-n", "qml-test"], {
+    cwd: repo,
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const first = result.stdout.split("\n").find((line) => line.trim() !== "");
+  assert.match(first, /^scripts\/isolate-probes\.sh /);
+});
