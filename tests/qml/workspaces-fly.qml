@@ -27,8 +27,10 @@ ShellRoot {
 
         function test_fly() {
             const component = Qt.createComponent(Quickshell.env("NOTCH_WORKSPACES_URL") + "/WorkspacesSurface.qml");
-            if (component.status !== Component.Ready || Quickshell.screens.length === 0)
+            if (component.status !== Component.Ready || Quickshell.screens.length === 0) {
+                console.error("workspaces fly: setup failed: " + (Quickshell.screens.length === 0 ? "no screen" : component.errorString()));
                 return Qt.exit(2);
+            }
             const screen = Quickshell.screens[0];
             const surface = component.createObject(null, {
                 screen: screen
