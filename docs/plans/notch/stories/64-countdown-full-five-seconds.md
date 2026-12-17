@@ -1,0 +1,37 @@
+# Story 64: The recording countdown lasts its full five seconds
+
+## Story
+
+64. As a user, I want the recording countdown to last its full five seconds even when the machine is busy so that capture never starts before the countdown I see ends.
+
+## Acceptance criteria
+
+- [ ] Given a countdown that has just begun, when less than a full second of real time has passed (even if the shell's timer fires early), then it still shows 5.
+- [ ] Given a countdown, when capture starts, then at least five seconds of real time have passed since it began, and each digit from 5 to 1 was shown in turn.
+- [ ] Given the machine under heavy CPU load, when the record button is clicked repeatedly, then capture never starts before five seconds (the `recording-countdown-control` probe passes every run).
+
+## Plan
+
+- The digit shown is computed from the real time elapsed since the countdown began, in pure logic, instead of counting timer ticks.
+- The recorder notes when the countdown began and, on each timer wake-up, asks that logic which digit to show and whether the countdown is over.
+- The timer only wakes the recorder up; a wake-up that comes early changes nothing until the real second has passed.
+- Cancel and the existing countdown display keep behaving as today.
+
+## Out of scope
+
+- The countdown length, its look, or the record button.
+- The other timing probes (story 61) and the recorder's start, stop and publication flow.
+
+## Suggestions (your call)
+
+- Waking up more often than once a second (for example every 100 ms) keeps a late wake-up from holding a digit too long, at negligible cost while the countdown runs.
+
+## Size
+
+normal
+Risk: item 4 (ordering in time: the countdown decides when capture starts; a mistake could start it early, twice or never)
+
+## Log
+
+- L1 request: "si, abre la story 64 y sigue con launcher-typing" / "si, vamos con la 64"
+- Context (story 61, test 5): with `Recorder.qml` instrumented under load, ticks 2-5 were always 991-1010 ms apart, but in 2 of 25 runs the first tick fired 655 ms and 807 ms after the countdown began, so capture started 4734 ms and 4869 ms after the click.
