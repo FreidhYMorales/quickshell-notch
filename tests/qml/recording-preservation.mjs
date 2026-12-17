@@ -10,9 +10,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("a new recording preserves an existing recording", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-preserve-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-preserve-"));
   const recordings = join(dir, "recordings");
   try {
     mkdirSync(recordings);

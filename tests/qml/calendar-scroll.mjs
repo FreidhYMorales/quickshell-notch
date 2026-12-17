@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const MONTHS = [
   "January",
@@ -21,8 +22,7 @@ const MONTHS = [
 ];
 
 test("scrolling moves weeks and months, scrolling back and the title return to today", () => {
-  mkdirSync("/tmp/opencode", { recursive: true });
-  const dir = mkdtempSync("/tmp/opencode/notch-calendar-scroll-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-calendar-scroll-"));
   try {
     const now = new Date();
     const result = spawnSync("qs", [

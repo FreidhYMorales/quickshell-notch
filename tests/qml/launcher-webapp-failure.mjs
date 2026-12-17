@@ -4,9 +4,10 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("a failing installer reports an error and leaves the form open", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-webapp-failure-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-webapp-failure-"));
   try {
     writeFileSync(join(dir, "webapp-install"), "#!/bin/sh\nexit 42\n", {
       mode: 0o755,

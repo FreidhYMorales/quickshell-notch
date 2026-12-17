@@ -4,11 +4,12 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const qs = spawnSync("which", ["qs"], { encoding: "utf8" }).stdout.trim();
 
 test("a missing matugen does not wedge the theme queues", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-missing-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-missing-"));
   try {
     mkdirSync(join(dir, "quickshell-notch"), { recursive: true });
     mkdirSync(join(dir, "empty-path"), { recursive: true });

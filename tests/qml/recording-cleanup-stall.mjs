@@ -9,9 +9,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("stalled workspace cleanup still reports the saved video", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-cleanup-stall-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-cleanup-stall-"));
   const recordings = join(dir, "recordings");
   try {
     writeFileSync(

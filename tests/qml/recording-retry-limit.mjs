@@ -10,9 +10,10 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("ten sidecar collisions report failure without starting capture", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-retry-limit-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-retry-limit-"));
   const recordings = join(dir, "recordings");
   try {
     mkdirSync(recordings);

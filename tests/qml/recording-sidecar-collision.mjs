@@ -10,9 +10,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("an existing readiness sidecar is preserved", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-sidecar-collision-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-sidecar-collision-"));
   const recordings = join(dir, "recordings");
   try {
     mkdirSync(recordings);

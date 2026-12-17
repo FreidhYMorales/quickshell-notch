@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("recording workspace is unique and private", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-workspace-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-workspace-"));
   try {
     const result = runTrayProbe("./recording-workspace.qml", {
       WORKSPACE_PARENT: dir,

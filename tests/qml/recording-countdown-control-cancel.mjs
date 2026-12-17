@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("second control click cancels countdown without capture", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-countdown-ui-cancel-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-countdown-ui-cancel-"));
   try {
     writeFileSync(
       join(dir, "gpu-screen-recorder"),

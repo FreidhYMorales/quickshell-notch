@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("capture uses full screen, system audio and an MP4 output", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-settings-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-settings-"));
   try {
     writeFileSync(
       join(dir, "gpu-screen-recorder"),

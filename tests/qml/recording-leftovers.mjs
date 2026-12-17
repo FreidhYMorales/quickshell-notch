@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 // Runs the probe and returns the notifications posted during startup.
 function startupNotices(dir, extraEnv = {}) {
@@ -21,7 +22,7 @@ function startupNotices(dir, extraEnv = {}) {
 }
 
 test("an interrupted recording is reported at startup", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-leftovers-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-leftovers-"));
   const recordings = join(dir, "recordings");
   try {
     const workspace = join(recordings, ".notch-recording-abcd1234");
@@ -37,7 +38,7 @@ test("an interrupted recording is reported at startup", () => {
 });
 
 test("published videos and empty placeholders are not reported", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-leftovers-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-leftovers-"));
   const recordings = join(dir, "recordings");
   try {
     const workspace = join(recordings, ".notch-recording-empty123");
@@ -51,7 +52,7 @@ test("published videos and empty placeholders are not reported", () => {
 });
 
 test("the current recording's workspace is not reported", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-leftovers-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-leftovers-"));
   try {
     // Delay only the startup scan so it finishes after capture has begun.
     writeFileSync(

@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("the flight starts at the source slot and the destination stays empty until it lands, while the strip is rebuilt", () => {
-  mkdirSync("/tmp/opencode", { recursive: true });
-  const dir = mkdtempSync("/tmp/opencode/notch-workspaces-relayout-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-workspaces-relayout-"));
   try {
     const result = spawnSync("qs", [
       "-p",

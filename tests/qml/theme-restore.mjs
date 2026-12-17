@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const qs = spawnSync("which", ["qs"], { encoding: "utf8" }).stdout.trim();
 
@@ -25,7 +26,7 @@ printf '%s\\n' "$1" >> "$HOOK_LOG"
 `;
 
 test("a restart rebuilds the per-monitor palettes without touching the apps", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-restore-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-restore-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

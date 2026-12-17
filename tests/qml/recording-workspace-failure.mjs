@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("workspace failure does not accept a printed path", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-workspace-error-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-workspace-error-"));
   try {
     writeFileSync(
       join(dir, "mktemp"),

@@ -12,6 +12,7 @@ import {
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const script = fileURLToPath(
   new URL("../shell/scripts/sddm-sync.py", import.meta.url),
@@ -20,7 +21,7 @@ const backgroundOf = (config) =>
   fileURLToPath(config.match(/^background=(.+)$/m)[1]);
 
 test("publication waits for another publisher holding the directory lock", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-sync-lock-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-sync-lock-"));
   const image = join(dir, "image.png");
   const output = join(dir, "output");
   mkdirSync(output);
@@ -45,7 +46,7 @@ test("publication waits for another publisher holding the directory lock", () =>
 });
 
 test("publication retains group-readable modes in a setgid directory", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-sync-group-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-sync-group-"));
   const image = join(dir, "image.png");
   const output = join(dir, "data");
   mkdirSync(output);
@@ -67,7 +68,7 @@ test("publication retains group-readable modes in a setgid directory", () => {
 });
 
 test("staged background and config are not readable by other users", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-sync-mode-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-sync-mode-"));
   const image = join(dir, "image.png");
   const output = join(dir, "output");
   const palette = JSON.stringify({
@@ -86,7 +87,7 @@ test("staged background and config are not readable by other users", () => {
 });
 
 test("reapplying a previously world-readable image publishes a restricted slot", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-sync-migrate-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-sync-migrate-"));
   const image = join(dir, "image.png");
   const output = join(dir, "output");
   const palette = JSON.stringify({
@@ -109,7 +110,7 @@ test("reapplying a previously world-readable image publishes a restricted slot",
 });
 
 test("stages an image and palette for the greeter without system changes", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-sync-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-sync-"));
   const image = join(dir, "wall paper.png");
   const palette = join(dir, "colors.json");
   const output = join(dir, "output");
@@ -135,7 +136,7 @@ test("stages an image and palette for the greeter without system changes", () =>
 });
 
 test("invalid palette leaves the last staged files unchanged", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-sync-invalid-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-sync-invalid-"));
   const image = join(dir, "image.png");
   const palette = join(dir, "colors.json");
   const output = join(dir, "output");
@@ -168,7 +169,7 @@ test("invalid palette leaves the last staged files unchanged", () => {
 });
 
 test("a newer publication never overwrites the previous background", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-sync-atomic-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-sync-atomic-"));
   const image = join(dir, "image.png");
   const palette = join(dir, "colors.json");
   const output = join(dir, "output");
@@ -194,7 +195,7 @@ test("a newer publication never overwrites the previous background", () => {
 });
 
 test("reapplying the same image does not accumulate copies", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-sync-repeat-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-sync-repeat-"));
   const image = join(dir, "image.png");
   const palette = join(dir, "colors.json");
   const output = join(dir, "output");
@@ -218,7 +219,7 @@ test("reapplying the same image does not accumulate copies", () => {
 });
 
 test("three different backgrounds reuse two slots", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-sync-slots-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-sync-slots-"));
   const image = join(dir, "image.png");
   const palette = join(dir, "colors.json");
   const output = join(dir, "output");
@@ -245,7 +246,7 @@ test("three different backgrounds reuse two slots", () => {
 });
 
 test("stages a video itself instead of a still", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-video-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-video-"));
   const video = join(dir, "background.mp4");
   const palette = join(dir, "colors.json");
   const output = join(dir, "output");
@@ -266,7 +267,7 @@ test("stages a video itself instead of a still", () => {
 });
 
 test("converts a GIF to a video for the greeter", () => {
-  const dir = mkdtempSync("/tmp/opencode/sddm-gif-");
+  const dir = mkdtempSync(join(tmpdir(), "sddm-gif-"));
   const gif = join(dir, "background.gif");
   const palette = join(dir, "colors.json");
   const output = join(dir, "output");

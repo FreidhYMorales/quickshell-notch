@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const matugen = `#!/bin/sh
 printf '%s\\n' "$*" >> "$MATUGEN_LOG"
@@ -28,7 +29,7 @@ printf '%s\\n' "$1" >> "$HOOK_LOG"
 // Runs the probe with two wallpapers; it commits the last entry (b.png) for
 // DP-1, shared or as an override, and waits for the theme pipeline.
 function run(shared) {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-wallpaper-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-wallpaper-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

@@ -4,10 +4,11 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 for (const shared of [true, false]) {
   test(`a ${shared ? "shared" : "per-monitor"} wallpaper update stages the SDDM theme`, () => {
-    const dir = mkdtempSync("/tmp/opencode/theme-sddm-");
+    const dir = mkdtempSync(join(tmpdir(), "theme-sddm-"));
     const state = join(dir, "state");
     const config = join(dir, "config");
     const bin = join(dir, "bin");
@@ -105,7 +106,7 @@ for (const shared of [true, false]) {
 }
 
 test("a failing greetd publisher does not prevent SDDM staging", () => {
-  const dir = mkdtempSync("/tmp/opencode/theme-greetd-fail-");
+  const dir = mkdtempSync(join(tmpdir(), "theme-greetd-fail-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");
@@ -167,7 +168,7 @@ test("a failing greetd publisher does not prevent SDDM staging", () => {
 });
 
 test("a queued greetd update snapshots the palette before colors.json changes", () => {
-  const dir = mkdtempSync("/tmp/opencode/theme-greetd-palette-");
+  const dir = mkdtempSync(join(tmpdir(), "theme-greetd-palette-"));
   writeFileSync(
     join(dir, "colors.json"),
     '{"colors":{"primary":{"hex":"#123456"},"on_surface":{"hex":"#abcdef"}}}',

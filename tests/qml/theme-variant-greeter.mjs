@@ -4,9 +4,10 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("in light the greeter is staged with the dark notch palette", () => {
-  const dir = mkdtempSync("/tmp/opencode/theme-variant-greeter-");
+  const dir = mkdtempSync(join(tmpdir(), "theme-variant-greeter-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("a window move flies its icon from the source slot to the destination", () => {
-  mkdirSync("/tmp/opencode", { recursive: true });
-  const dir = mkdtempSync("/tmp/opencode/notch-workspaces-fly-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-workspaces-fly-"));
   try {
     const result = spawnSync("qs", [
       "-p",

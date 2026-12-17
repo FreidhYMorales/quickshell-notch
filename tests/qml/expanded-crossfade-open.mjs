@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("hovering the idle notch cross-fades idle out and expanded in", () => {
-  mkdirSync("/tmp/opencode", { recursive: true });
-  const dir = mkdtempSync("/tmp/opencode/notch-crossfade-open-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-crossfade-open-"));
   try {
     const result = spawnSync("qs", [
       "-p",

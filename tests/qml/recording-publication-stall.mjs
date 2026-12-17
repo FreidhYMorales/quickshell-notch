@@ -9,9 +9,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("stalled publication is terminated and reports the video location", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-publish-stall-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-publish-stall-"));
   const recordings = join(dir, "recordings");
   try {
     writeFileSync(

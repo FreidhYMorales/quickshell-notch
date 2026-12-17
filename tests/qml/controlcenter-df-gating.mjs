@@ -2,9 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 test("df samples while a control center is open, not after it closes", () => {
-  const dir = mkdtempSync("/tmp/opencode/cc-df-gating-");
+  const dir = mkdtempSync(join(tmpdir(), "cc-df-gating-"));
   const log = `${dir}/calls`;
   try {
     writeFileSync(

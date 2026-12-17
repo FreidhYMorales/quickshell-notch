@@ -10,11 +10,12 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const qs = spawnSync("which", ["qs"], { encoding: "utf8" }).stdout.trim();
 
 test("a broken theme file is rewritten instead of trusted", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-broken-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-broken-"));
   const state = join(dir, "state");
   const notch = join(state, "quickshell-notch");
   const old = join(state, "quickshell");

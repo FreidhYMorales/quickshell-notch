@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("a successful requested stop does not show a failure", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-normal-stop-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-normal-stop-"));
   try {
     writeFileSync(
       join(dir, "gpu-screen-recorder"),

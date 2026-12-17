@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("opening power over the expanded notch hides idle and expanded at once", () => {
-  mkdirSync("/tmp/opencode", { recursive: true });
-  const dir = mkdtempSync("/tmp/opencode/notch-power-hides-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-power-hides-"));
   try {
     const result = spawnSync("qs", [
       "-p",

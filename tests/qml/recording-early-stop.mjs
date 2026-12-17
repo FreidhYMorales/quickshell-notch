@@ -9,9 +9,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("an early stop waits until the recorder is ready", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-early-stop-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-early-stop-"));
   const recordings = join(dir, "recordings");
   const events = join(dir, "events.log");
   try {

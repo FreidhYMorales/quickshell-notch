@@ -2,9 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 test("network activity samples while the control center is open", () => {
-  const dir = mkdtempSync("/tmp/opencode/cc-network-polling-");
+  const dir = mkdtempSync(join(tmpdir(), "cc-network-polling-"));
   try {
     writeFileSync(
       `${dir}/netdev`,

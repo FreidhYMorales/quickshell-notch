@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 for (const replaced of [false, true]) {
   test(
@@ -16,7 +17,7 @@ for (const replaced of [false, true]) {
       ? "cleanup preserves a replaced sidecar"
       : "cleanup removes the owned sidecar",
     () => {
-      const dir = mkdtempSync("/tmp/opencode/notch-sidecar-cleanup-");
+      const dir = mkdtempSync(join(tmpdir(), "notch-sidecar-cleanup-"));
       try {
         writeFileSync(
           join(dir, "gpu-screen-recorder"),

@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("missing recorder reports a failure", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-missing-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-missing-"));
   try {
     for (
       const name of [

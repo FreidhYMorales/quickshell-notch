@@ -9,9 +9,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("stalled directory creator is terminated and reported", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-helper-stall-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-helper-stall-"));
   try {
     writeFileSync(
       join(dir, "mkdir"),

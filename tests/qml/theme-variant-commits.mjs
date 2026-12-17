@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 // A matugen whose app-facing run writes a light colors.json under
 // --mode light; dry-runs print a dark palette per wallpaper.
@@ -41,7 +42,7 @@ printf '%s\\n' "$1" >> "$HOOK_LOG"
 `;
 
 test("in light, scheme and wallpaper commits theme the apps light and every dry-run dark", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-variant-commits-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-variant-commits-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

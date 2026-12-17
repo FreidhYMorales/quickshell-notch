@@ -9,9 +9,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("publication keeps an existing recording and uses a dated unique name", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-publish-collision-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-publish-collision-"));
   const recordings = join(dir, "recordings");
   try {
     // The first publication target is taken just before the link is made.

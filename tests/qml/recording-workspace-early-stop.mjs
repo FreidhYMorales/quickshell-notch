@@ -9,9 +9,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("stop while workspace is being prepared waits and saves", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-prepare-stop-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-prepare-stop-"));
   const recordings = join(dir, "recordings");
   try {
     writeFileSync(

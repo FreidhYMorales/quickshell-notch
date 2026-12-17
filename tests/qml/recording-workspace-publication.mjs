@@ -9,9 +9,10 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("recording captures privately and publishes the finished video", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-workspace-publish-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-workspace-publish-"));
   const recordings = join(dir, "recordings");
   try {
     writeFileSync(

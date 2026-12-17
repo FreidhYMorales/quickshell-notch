@@ -10,9 +10,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 test("an unsafe name or an empty URL writes nothing and names the fault", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-webapp-invalid-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-webapp-invalid-"));
   const bin = join(dir, "bin");
   const marker = join(dir, "ran");
   try {

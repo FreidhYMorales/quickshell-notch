@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const MONTHS = [
   "January",
@@ -21,8 +22,7 @@ const MONTHS = [
 ];
 
 test("directly opening the month lets Esc return to media and close the notch", () => {
-  mkdirSync("/tmp/opencode", { recursive: true });
-  const dir = mkdtempSync("/tmp/opencode/notch-calendar-open-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-calendar-open-"));
   try {
     const now = new Date();
     const result = spawnSync("qs", [

@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 const qs = spawnSync("which", ["qs"], { encoding: "utf8" }).stdout.trim();
 
@@ -40,7 +41,7 @@ printf '%s' "$in" > "$out"
 `;
 
 test("a commit during a video frame extraction never keeps the old colour", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-warmup-video-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-warmup-video-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

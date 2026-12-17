@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("countdown advances before recording starts", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-countdown-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-countdown-"));
   try {
     writeFileSync(
       join(dir, "gpu-screen-recorder"),

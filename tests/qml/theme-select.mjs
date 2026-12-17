@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
 // A matugen that records its argv, prints one dry-run palette and writes a
 // colors.json for the app-facing run.
@@ -30,7 +31,7 @@ printf '%s\\n' "$1" >> "$HOOK_LOG"
 `;
 
 test("choosing a theme mode reruns the pipeline and saves the mode", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-theme-select-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-theme-select-"));
   const state = join(dir, "state");
   const config = join(dir, "config");
   const bin = join(dir, "bin");

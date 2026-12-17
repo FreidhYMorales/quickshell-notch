@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runTrayProbe } from "./run-tray.mjs";
+import { tmpdir } from "node:os";
 
 test("recording creates its missing output directory before starting", () => {
-  const dir = mkdtempSync("/tmp/opencode/notch-recording-");
+  const dir = mkdtempSync(join(tmpdir(), "notch-recording-"));
   try {
     writeFileSync(
       join(dir, "gpu-screen-recorder"),
