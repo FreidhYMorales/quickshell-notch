@@ -27,8 +27,10 @@ ShellRoot {
         running: true
         onTriggered: {
             const component = Qt.createComponent(Quickshell.env("NOTCH_CENTER_URL") + "/CenterSurface.qml");
-            if (component.status !== Component.Ready || Quickshell.screens.length === 0)
+            if (component.status !== Component.Ready || Quickshell.screens.length === 0) {
+                console.error("launcher typing: setup failed: " + (Quickshell.screens.length === 0 ? "no screen" : component.errorString()));
                 return Qt.exit(2);
+            }
             const screen = Quickshell.screens[0];
             root.target = component.createObject(null, {
                 screen: screen
