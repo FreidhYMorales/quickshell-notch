@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,6 +50,35 @@ test("the wrapper runs the command on fresh runtime and state directories it rem
     assert.notEqual(state, real.state);
     assert.notEqual(runtime, state);
     assert.deepEqual([existsSync(runtime), existsSync(state)], [false, false]);
+  } finally {
+    rmSync(real.root, { recursive: true, force: true });
+  }
+});
+
+test("the session's sockets stay reachable, the shell's own state does not", () => {
+  const real = session();
+  try {
+    mkdirSync(join(real.runtime, "hypr", "abc"), { recursive: true });
+    mkdirSync(join(real.runtime, "quickshell", "by-id"), { recursive: true });
+    mkdirSync(join(real.runtime, "quickshell-notch"), { recursive: true });
+    writeFileSync(join(real.runtime, "hypr", "abc", ".socket.sock"), "hypr");
+    writeFileSync(join(real.runtime, "wayland-1"), "wayland");
+    writeFileSync(join(real.runtime, "pipewire-0"), "pipewire");
+    writeFileSync(join(real.runtime, "bus"), "bus");
+    writeFileSync(
+      join(real.runtime, "quickshell-notch", "caffeine.json"),
+      '{"caffeine":true}',
+    );
+    const result = isolated(
+      real,
+      'cd "$XDG_RUNTIME_DIR" && LC_ALL=C && printf "%s " * && echo && ' +
+        "cat wayland-1 pipewire-0 bus hypr/abc/.socket.sock",
+    );
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.deepEqual(result.stdout.split("\n").slice(0, 2), [
+      "bus hypr pipewire-0 wayland-1 ",
+      "waylandpipewirebushypr",
+    ]);
   } finally {
     rmSync(real.root, { recursive: true, force: true });
   }
