@@ -14,7 +14,7 @@ CONTROLCENTER_PROBES := $(wildcard tests/qml/controlcenter-*.mjs)
 # Deployment tree for the greetd greeter; the file list lives in greetd/tree.txt.
 GREETER_DEST ?= /usr/local/share/quickshell-notch-greetd
 
-.PHONY: check check-fast ci fmt fmt-check lint lint-qml lint-js test qml-test smoke deploy-greeter
+.PHONY: check check-fast ci fmt fmt-check lint lint-qml lint-js test qml-test qml-probes smoke smoke-run deploy-greeter
 
 # Full local quality gate (read-only).
 check: fmt-check lint test qml-test smoke
@@ -47,7 +47,13 @@ lint-js:
 test:
 	node --test tests/
 
+# The probe targets run through scripts/isolate-probes.sh: temporary runtime
+# and state directories, so no probe reads or writes the user's real shell
+# state, and a `qs` started on the real ones fails naming its probe.
 qml-test:
+	scripts/isolate-probes.sh $(MAKE) --no-print-directory qml-probes
+
+qml-probes:
 	node --test tests/qml/lint-unqualified.mjs
 	node --test tests/qml/sddm-timeout.mjs
 	node --test tests/qml/greetd-preview.mjs
@@ -112,6 +118,9 @@ deploy-greeter:
 
 # Loads the real config in Quickshell; timeout exit 124 is the success path.
 smoke:
+	scripts/isolate-probes.sh $(MAKE) --no-print-directory smoke-run
+
+smoke-run:
 	@log=$$(QS_DISABLE_CRASH_HANDLER=1 NOTCH_SMOKE=1 timeout 10 qs -p shell/shell.qml 2>&1); code=$$?; \
 	if [ $$code -ne 0 ] && [ $$code -ne 124 ]; then echo "$$log"; echo "smoke: qs exited with $$code"; exit 1; fi; \
 	if echo "$$log" | grep -qE 'ERROR|Failed to load|is not a type|is not installed'; then echo "$$log"; echo "smoke: load errors"; exit 1; fi; \
