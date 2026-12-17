@@ -45,6 +45,9 @@ Singleton {
     // Triggers are ignored this long after startup (initial reads are not news).
     readonly property int startupGate: 1000
     readonly property int recordingCountdownTick: 1000
+    // How often the countdown checks the clock: a digit changes at most this
+    // late after its real second has passed.
+    readonly property int recordingCountdownPoll: 100
     readonly property int recordingReadyTimeout: 15000
     // A recording helper (mkdir, mktemp, ln, sh) is killed after this long.
     readonly property int recordingHelperTimeout: 5000
