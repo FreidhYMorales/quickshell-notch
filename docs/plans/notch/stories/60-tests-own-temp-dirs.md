@@ -36,3 +36,4 @@ Risk: item 5 (the test harness every `make check` runs: about 100 test files cha
 
 - L1 request: "agrega esas observaciones al backlog y trabajemos en ellas"
 - Decision (user): widen the story from the SDDM tests to every test file that hard-codes `/tmp/opencode` (~100 files: 5 SDDM unit tests and ~95 QML probes), with a mechanical replacement and a guard test; the backlog line was reworded to match.
+- Gate run on d93a343 with /tmp/opencode removed: exit 2, stopped on `tests/qml/controlcenter-resource-focus.qml` (exit 1, no message; story 60 does not touch it). Instrumented copy: it fails at the Tab step (`tryVerify(() => card.activeFocus, 500)`). Reruns: wrapped 7 of 22 failed, plain 2 of 16 failed, so it is a pre-existing flaky focus probe (from 2edf0c7); the sample cannot say whether the #59 wrapper makes it worse. Moved to #61. /tmp/opencode was not recreated by the run.
