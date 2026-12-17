@@ -41,36 +41,42 @@ ShellRoot {
         }
     }
 
+    // Under load the field takes focus and the store updates late, so each
+    // step is polled until it holds or its deadline passes.
+    property string phase: "focus"
+    property int waited: 0
+
     Timer {
         id: type
 
-        interval: 500
+        interval: 20
+        repeat: true
         onTriggered: {
+            root.waited += interval;
             const field = root.focusedField(root.target.content);
-            if (!field) {
-                console.error("launcher typing: no focused field");
-                return Qt.exit(1);
+            if (root.phase === "focus") {
+                if (field) {
+                    field.insert(0, "fire");
+                    root.phase = "store";
+                    root.waited = 0;
+                } else if (root.waited >= 5000) {
+                    console.error("launcher typing: no focused field");
+                    return Qt.exit(1);
+                }
+                return;
             }
-            field.insert(0, "fire");
-            check.start();
-        }
-    }
-
-    Timer {
-        id: check
-
-        interval: 300
-        onTriggered: {
             // The probe takes the session keyboard: keys typed meanwhile land
             // in the field too, so compare with the field, not a literal.
-            const field = root.focusedField(root.target.content);
             const query = root.center.store.viewFor(Quickshell.screens[0].name).query;
-            if (!field || !field.text.startsWith("fire") || query !== field.text) {
+            if (field && field.text.startsWith("fire") && query === field.text) {
+                stop();
+                console.log("launcher typing: query reached the store");
+                return Qt.exit(0);
+            }
+            if (root.waited >= 3000) {
                 console.error("launcher typing: store query is " + JSON.stringify(query));
                 return Qt.exit(1);
             }
-            console.log("launcher typing: query reached the store");
-            Qt.exit(0);
         }
     }
 }
