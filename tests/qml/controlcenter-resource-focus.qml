@@ -11,8 +11,10 @@ ShellRoot {
         running: true
         onTriggered: {
             const c = Qt.createComponent(Quickshell.env("NOTCH_CC_URL") + "/ControlCenterSurface.qml");
-            if (c.status !== Component.Ready || Quickshell.screens.length === 0)
+            if (c.status !== Component.Ready || Quickshell.screens.length === 0) {
+                console.error("resource keyboard: setup failed: " + (Quickshell.screens.length === 0 ? "no screen" : c.errorString()));
                 return Qt.exit(2);
+            }
             root.target = c.createObject(null, {
                 screen: Quickshell.screens[0],
                 open: true,
