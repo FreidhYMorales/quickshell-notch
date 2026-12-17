@@ -74,6 +74,7 @@
 62. [ ] As the maintainer, I want the probe guard to recognise the real runtime and state directories however a probe spells them (trailing slash, `..`, a link) so that no probe can slip past it. Requires: #59
 63. [ ] As the maintainer, I want the probes to run with temporary config and cache directories as well so that `make check` never reads or writes my matugen palette or Quickshell's cache. Requires: #59
 64. [x] 4cfbe3f As a user, I want the recording countdown to last its full five seconds even when the machine is busy so that capture never starts before the countdown I see ends (found in #61: under load the first tick fired after 655 ms and 807 ms). Requires: none
+65. [ ] As the maintainer, I want every QtTest probe to fail when QtTest aborts its test (for example a key or click sent before the window has the keyboard, "window not shown") so that no probe can pass without having run its checks (found in #61: `controlcenter-resource-focus` exited 0 that way; probes judged by exit code alone, such as `controlcenter-resource-pointer` and the control-center runners without a success line, may share it). Requires: none
 
 ## Wallpaper work status
 
