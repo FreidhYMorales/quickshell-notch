@@ -1,26 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fixed, offendersIn } from "./fixedTempDir.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-// Built in two parts so this file does not match itself.
-const fixed = "/tmp/" + "opencode";
-
-function files(dir) {
-  const found = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) found.push(...files(path));
-    else if (/\.(mjs|qml|sh)$/.test(entry.name)) found.push(path);
-  }
-  return found;
-}
 
 test("no test hard-codes a fixed temporary folder", () => {
-  const offenders = files(join(root, "tests"))
-    .filter((path) => readFileSync(path, "utf8").includes(fixed))
-    .map((path) => relative(root, path));
+  const offenders = offendersIn(join(root, "tests"))
+    .map((path) => relative(root, join(root, "tests", path)));
   assert.deepEqual(offenders, []);
+});
+
+test("the guard names every file that hard-codes it, whatever its type", () => {
+  const dir = mkdtempSync(join(tmpdir(), "fixed-temp-guard-"));
+  try {
+    writeFileSync(join(dir, "a.mjs"), `mkdtempSync("${fixed}/a-");\n`);
+    writeFileSync(join(dir, "b.py"), `open("${fixed}/b")\n`);
+    writeFileSync(join(dir, "c.mjs"), "mkdtempSync(join(tmpdir(), 'c-'));\n");
+    assert.deepEqual(offendersIn(dir), ["a.mjs", "b.py"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
