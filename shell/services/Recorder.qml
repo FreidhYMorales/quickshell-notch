@@ -170,7 +170,7 @@ Singleton {
     Timer {
         id: countdownTimer
 
-        interval: Timings.recordingCountdownTick
+        interval: Timings.recordingCountdownPoll
         repeat: true
         onTriggered: root.countdownTick()
     }
