@@ -9,7 +9,7 @@ function files(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) found.push(...files(path));
-    else if (/\.(mjs|qml|sh)$/.test(entry.name)) found.push(path);
+    else found.push(path);
   }
   return found;
 }
