@@ -16,7 +16,8 @@ mkdir -m 700 "$base/r" "$base/s"
 # saved state) are left behind.
 real=${XDG_RUNTIME_DIR:-}
 if [ -n "$real" ] && [ -d "$real" ]; then
-    for entry in "$real"/* "$real"/.[!.]*; do
+    # `.[!.]*` and `..?*` together match every hidden name but `.` and `..`.
+    for entry in "$real"/* "$real"/.[!.]* "$real"/..?*; do
         [ -e "$entry" ] || continue
         case ${entry##*/} in
             quickshell | quickshell-notch) continue ;;
