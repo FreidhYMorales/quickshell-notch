@@ -188,6 +188,25 @@ test("qs is refused on the real directories however a probe spells them", () => 
   }
 });
 
+test("qs is refused on a real state directory that does not exist yet", () => {
+  const real = session();
+  try {
+    const path = fakeQs(real);
+    const missing = join(real.root, "missing", "state");
+    const result = isolated(
+      real,
+      `XDG_STATE_HOME="${missing}/" qs -p probe-e.qml`,
+      Object.assign({ XDG_STATE_HOME: missing }, path),
+    );
+    assert.equal(result.status, 97, result.stdout + result.stderr);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /real state directory.*probe-e\.qml/);
+    assert.equal(existsSync(missing), false);
+  } finally {
+    rmSync(real.root, { recursive: true, force: true });
+  }
+});
+
 const repo = fileURLToPath(new URL("..", import.meta.url));
 
 test("make smoke starts qs away from the real runtime and state directories", () => {

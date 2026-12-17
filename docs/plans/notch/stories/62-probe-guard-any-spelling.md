@@ -35,3 +35,5 @@ Risk: item 5 (the probe wrapper every `make check` runs: a mistake could let a p
 
 - L1 request: "agrega la sugerencia de QtTest al backlog y sigamos"
 - Context: story 59's verifier (non-blocking): the guard compares paths as strings; the hidden-entry link pattern and cleanup on INT/TERM have no test.
+- Test 1: 7f13699 (red: `XDG_RUNTIME_DIR=<real>/` passed with exit 0) → caba813 (the shim compares `realpath -m` of both sides, for runtime and state); 6/6 wrapper tests pass, tamper 0, shellcheck clean.
+- Test 2 (characterization: already green after caba813, which covers it): a missing real state directory, spelled with a trailing slash, is refused with 97 and is not created. It fails (exit 0) on 7f13699's wrapper and on a mutant comparing the state as plain text; a `realpath -e` mutant does not discriminate (both sides resolve to empty).
