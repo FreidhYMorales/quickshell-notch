@@ -69,6 +69,10 @@
 57. [x] fa9d495 As a user, I want Do Not Disturb to stay on across shell restarts and reboots so that I am not interrupted after I chose silence. Requires: #17
 58. [x] f7229e4 As a user, I want caffeine to stay on when the shell restarts or crashes, and to reset only when the machine reboots, so that my screen does not lock in the middle of what I am watching. Requires: #19
 59. [x] 16c9c6c As the maintainer, I want every QML probe to run with temporary runtime and state directories so that `make check` never reads or overwrites my real notification history, Do Not Disturb or caffeine. Requires: #56, #57, #58
+60. [ ] As the maintainer, I want the SDDM tests to use their own temporary directory instead of the hard-coded `/tmp/opencode` so that `make check` passes after a reboot without creating that folder by hand.
+61. [ ] As the maintainer, I want the timing probes (`recording-countdown-control`, `launcher-typing`) to give the same result under the load of the full suite so that `make check` fails only on real regressions.
+62. [ ] As the maintainer, I want the probe guard to recognise the real runtime and state directories however a probe spells them (trailing slash, `..`, a link) so that no probe can slip past it. Requires: #59
+63. [ ] As the maintainer, I want the probes to run with temporary config and cache directories as well so that `make check` never reads or writes my matugen palette or Quickshell's cache. Requires: #59
 
 ## Wallpaper work status
 
