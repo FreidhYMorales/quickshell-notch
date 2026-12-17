@@ -1,0 +1,37 @@
+# Story 62: The probe guard recognises the real directories however they are spelled
+
+## Story
+
+62. As the maintainer, I want the probe guard to recognise the real runtime and state directories however a probe spells them (trailing slash, `..`, a link) so that no probe can slip past it.
+
+## Acceptance criteria
+
+- [ ] Given a probe that points `XDG_RUNTIME_DIR` or `XDG_STATE_HOME` at the real directory under another spelling (a trailing slash, a `.` or `..` step, or a symbolic link to it), when it starts the shell under the probe wrapper, then the start is refused with exit 97 and a message naming the probe, as for the plain spelling.
+- [ ] Given the real runtime directory holds hidden entries (including names that start with two dots, such as `..x`), when the wrapper builds the fresh runtime directory, then every entry is linked there except the shell's own directories.
+- [ ] Given the wrapper is interrupted (SIGINT or SIGTERM) while its command runs, when it stops, then its temporary directories are gone and it does not report success.
+
+## Plan
+
+- The guard compares directories by what they resolve to, not by how they are written, for both the runtime and the state directory, including a state directory that does not exist yet.
+- The link step covers every hidden name, not only those matched by the current pattern.
+- Each behaviour is pinned by the wrapper's hermetic test file, with a fake `qs` and fake real directories, like the existing guard tests.
+
+## Out of scope
+
+- Isolating the config and cache directories (story 63).
+- Silent QtTest aborts (story 65).
+- Any probe or shell code.
+
+## Suggestions (your call)
+
+- `realpath -m` (GNU coreutils, already present) resolves links and `.`/`..` steps and accepts paths that do not exist yet.
+
+## Size
+
+normal
+Risk: item 5 (the probe wrapper every `make check` runs: a mistake could let a probe touch the user's real shell state, or refuse every probe)
+
+## Log
+
+- L1 request: "agrega la sugerencia de QtTest al backlog y sigamos"
+- Context: story 59's verifier (non-blocking): the guard compares paths as strings; the hidden-entry link pattern and cleanup on INT/TERM have no test.
