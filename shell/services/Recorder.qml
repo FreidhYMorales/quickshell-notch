@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import "../config"
+import "../logic/countdown.mjs" as Countdown
 
 // Minimal recording state for the idle notch's red dot. The capture process
 // port arrives with the control centre's Rec tile (notch-control-center).
@@ -140,7 +141,25 @@ Singleton {
         if (countdown > 0 || privateRecording || preparing || recorder.running)
             return;
         countdown = Limits.recordingCountdown;
+        countdownBegan = Date.now();
         countdownTimer.start();
+    }
+
+    // When the countdown began. A timer can wake up early under load, so the
+    // digit comes from the real time elapsed since then, not from wake-ups.
+    property real countdownBegan: 0
+
+    function countdownTick() {
+        if (countdown === 0)
+            return;
+        const left = Countdown.countdownLeft(Date.now() - countdownBegan, Limits.recordingCountdown, Timings.recordingCountdownTick);
+        if (left >= countdown)
+            return;
+        countdown = left;
+        if (countdown === 0) {
+            countdownTimer.stop();
+            start();
+        }
     }
 
     function cancelCountdown() {
@@ -153,13 +172,7 @@ Singleton {
 
         interval: Timings.recordingCountdownTick
         repeat: true
-        onTriggered: {
-            root.countdown--;
-            if (root.countdown === 0) {
-                stop();
-                root.start();
-            }
-        }
+        onTriggered: root.countdownTick()
     }
 
     function start() {
