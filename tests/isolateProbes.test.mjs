@@ -87,6 +87,30 @@ test("the session's sockets stay reachable, the shell's own state does not", () 
   }
 });
 
+test("every hidden entry of the session is linked, the shell's own directories are not", () => {
+  const real = session();
+  try {
+    mkdirSync(join(real.runtime, "quickshell"), { recursive: true });
+    mkdirSync(join(real.runtime, "quickshell-notch"), { recursive: true });
+    for (const name of [".socket", "..x", "...y"]) {
+      writeFileSync(join(real.runtime, name), name);
+    }
+    const result = isolated(
+      real,
+      'cd "$XDG_RUNTIME_DIR" && for f in .socket ..x ...y quickshell quickshell-notch; do ' +
+        'if [ -L "$f" ]; then printf "%s=%s " "$f" "$(cat "$f" 2>/dev/null)"; ' +
+        'else printf "%s=missing " "$f"; fi; done',
+    );
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(
+      result.stdout,
+      ".socket=.socket ..x=..x ...y=...y quickshell=missing quickshell-notch=missing ",
+    );
+  } finally {
+    rmSync(real.root, { recursive: true, force: true });
+  }
+});
+
 // The probes' `qs`, standing in for the real one: it reports how it was run.
 function fakeQs(real) {
   const bin = join(real.root, "bin");
