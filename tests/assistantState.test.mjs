@@ -95,3 +95,22 @@ test("a protocol mismatch stays shown after the service closes the connection", 
     "mismatch",
   );
 });
+
+test("a new conversation clears the answer and keeps the starting status while the service starts", () => {
+  assert.deepEqual(
+    replay([
+      { type: "state", state: "starting" },
+      { type: "new_conversation" },
+    ]),
+    { status: "starting", answer: "", device: "", firstToken: "" },
+  );
+  assert.deepEqual(
+    replay([
+      { type: "state", state: "idle" },
+      { type: "token", id: "q1", text: "Reescribe commits." },
+      { type: "done", id: "q1", device: "NPU", first_token_ms: 400 },
+      { type: "new_conversation" },
+    ]),
+    { status: "idle", answer: "", device: "", firstToken: "" },
+  );
+});

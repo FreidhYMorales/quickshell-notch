@@ -28,3 +28,30 @@ export function reduceConversation(messages, event) {
   }
   return messages;
 }
+
+// Whether a question is waiting for its answer, and whether Ctrl+N or "/new"
+// came meanwhile. `clear` says the screen clears now: at once when nothing is
+// in flight, else once the answer is done, so no tokens land on the new screen.
+export function initialTurn() {
+  return { inFlight: false, newPending: false, clear: false };
+}
+
+export function reduceTurn(turn, event) {
+  if (event.type === "asked") {
+    return { inFlight: true, newPending: turn.newPending, clear: false };
+  }
+  if (event.type === "new_requested") {
+    if (turn.inFlight) {
+      return { inFlight: true, newPending: true, clear: false };
+    }
+    return { inFlight: false, newPending: false, clear: true };
+  }
+  // An answer ends with done, an error or a lost connection.
+  if (
+    event.type === "done" || event.type === "error" ||
+    event.type === "disconnected"
+  ) {
+    return { inFlight: false, newPending: false, clear: turn.newPending };
+  }
+  return { inFlight: turn.inFlight, newPending: turn.newPending, clear: false };
+}

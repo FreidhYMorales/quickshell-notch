@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   commandFor,
+  initialTurn,
   reduceConversation,
+  reduceTurn,
 } from "../shell/logic/assistantConversation.mjs";
 
 test("the service's history fills the conversation shown above the answer", () => {
@@ -65,4 +67,58 @@ test("only the whole text /clear is the clear command", () => {
   assert.equal(commandFor("/clear"), "clear");
   assert.equal(commandFor(" /clear  "), "clear");
   assert.equal(commandFor("/clear todo"), null);
+});
+
+test("Ctrl+N mid-answer clears the screen once the answer is done, and at once otherwise", () => {
+  let turn = initialTurn();
+  const clears = [];
+  for (
+    const event of [
+      { type: "asked", text: "¿qué es un rebase?" },
+      { type: "new_requested" },
+      { type: "token", id: "q1", text: "Reescribe" },
+      { type: "new_requested" },
+      { type: "token", id: "q1", text: " commits." },
+      { type: "done", id: "q1", device: "NPU", first_token_ms: 400 },
+      { type: "state", state: "idle" },
+      { type: "new_requested" },
+    ]
+  ) {
+    turn = reduceTurn(turn, event);
+    clears.push(turn.clear);
+  }
+  assert.deepEqual(clears, [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true,
+  ]);
+});
+
+test("a new conversation asked for mid-answer also clears when the answer ends in an error or a lost connection", () => {
+  for (
+    const end of [
+      { type: "error", id: "q1", code: "starting" },
+      { type: "disconnected" },
+    ]
+  ) {
+    let turn = initialTurn();
+    for (
+      const event of [
+        { type: "asked", text: "¿qué es un rebase?" },
+        { type: "new_requested" },
+      ]
+    ) turn = reduceTurn(turn, event);
+    turn = reduceTurn(turn, end);
+    assert.equal(turn.clear, true, end.type);
+    assert.equal(
+      reduceTurn(turn, { type: "new_requested" }).clear,
+      true,
+      end.type,
+    );
+  }
 });
