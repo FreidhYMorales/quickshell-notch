@@ -21,6 +21,7 @@ Singleton {
     readonly property int protocolVersion: AssistantState.PROTOCOL_VERSION
     property var view: AssistantState.initialView()
     property var conversation: []
+    property var turn: AssistantConversation.initialTurn()
     property var list: AssistantList.initialList()
     property var pending: null
     property int nextId: 1
@@ -50,7 +51,8 @@ Singleton {
         root.nextId += 1;
     }
 
-    // Ctrl+N or "/new": later questions go to a new conversation.
+    // Ctrl+N or "/new": later questions go to a new conversation. The service
+    // takes it after an answer in flight; the screen clears then too (see apply).
     function newConversation(): void {
         if (!socket.connected)
             return;
@@ -58,12 +60,7 @@ Singleton {
             type: "new_conversation"
         });
         root.apply({
-            type: "new_conversation"
-        });
-        root.view = AssistantState.initialView();
-        root.apply({
-            type: "state",
-            state: "idle"
+            type: "new_requested"
         });
     }
 
@@ -137,6 +134,14 @@ Singleton {
         root.view = AssistantState.reduce(root.view, event);
         root.conversation = AssistantConversation.reduceConversation(root.conversation, event);
         root.list = AssistantList.reduceList(root.list, event);
+        root.turn = AssistantConversation.reduceTurn(root.turn, event);
+        if (root.turn.clear) {
+            const cleared = {
+                type: "new_conversation"
+            };
+            root.view = AssistantState.reduce(root.view, cleared);
+            root.conversation = AssistantConversation.reduceConversation(root.conversation, cleared);
+        }
     }
 
     function lost(): void {
