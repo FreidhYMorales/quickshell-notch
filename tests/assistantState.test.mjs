@@ -85,3 +85,13 @@ test("a protocol mismatch asks for an update and a refusal while compiling shows
     "starting",
   );
 });
+
+test("a protocol mismatch stays shown after the service closes the connection", () => {
+  assert.equal(
+    replay([
+      { type: "error", id: null, code: "protocol_mismatch" },
+      { type: "disconnected" },
+    ]).status,
+    "mismatch",
+  );
+});
