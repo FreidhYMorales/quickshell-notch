@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reduceConversation } from "../shell/logic/assistantConversation.mjs";
+import {
+  commandFor,
+  reduceConversation,
+} from "../shell/logic/assistantConversation.mjs";
 
 test("the service's history fills the conversation shown above the answer", () => {
   const messages = [
@@ -39,4 +42,21 @@ test("a question and its streamed answer are added at the end of the conversatio
     { role: "user", text: "¿y un merge?" },
     { role: "assistant", text: "Une ramas." },
   ]);
+});
+
+test("only the whole text /new is the new-conversation command", () => {
+  assert.equal(commandFor("/new"), "new");
+  assert.equal(commandFor("  /new "), "new");
+  assert.equal(commandFor("/new algo"), null);
+  assert.equal(commandFor("/nueva"), null);
+  assert.equal(commandFor("¿qué hace /new?"), null);
+});
+
+test("a new conversation empties the conversation shown", () => {
+  assert.deepEqual(
+    reduceConversation([{ role: "user", text: "¿qué es git?" }], {
+      type: "new_conversation",
+    }),
+    [],
+  );
 });
