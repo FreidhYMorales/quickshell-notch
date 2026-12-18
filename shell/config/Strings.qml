@@ -60,6 +60,13 @@ Singleton {
     readonly property string assistantDown: "servicio caído · reintentando"
     readonly property string assistantMismatch: "actualizá el asistente"
     readonly property string assistantMeta: "%1 · primer token %2"
+    // Conversation list (Tab inside assistant mode).
+    readonly property string assistantSearch: "buscar…"
+    readonly property string assistantToday: "hoy"
+    readonly property string assistantYesterday: "ayer"
+    readonly property string assistantNoHistory: "todavía no hay conversaciones"
+    readonly property string assistantNoResults: "sin resultados"
+    readonly property string assistantListHint: "↑↓ elegir · Enter retomar · Tab chat"
     readonly property string securityFingerprintUnlock: "Fingerprint unlock"
     readonly property string securityRegistered: "Registered fingers"
     readonly property string securityAdd: "Add a finger"
