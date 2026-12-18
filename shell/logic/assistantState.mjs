@@ -19,6 +19,8 @@ const ERROR_STATUS = { protocol_mismatch: "mismatch", starting: "starting" };
 
 export function reduce(view, event) {
   if (event.type === "disconnected") {
+    // The service closes the connection right after a mismatch: keep it shown.
+    if (view.status === "mismatch") return view;
     return withChanges(view, { status: "down" });
   }
   if (event.type === "error" && ERROR_STATUS[event.code]) {
