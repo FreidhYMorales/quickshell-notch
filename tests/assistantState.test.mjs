@@ -1,0 +1,61 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  firstTokenLabel,
+  initialView,
+  reduce,
+} from "../shell/logic/assistantState.mjs";
+
+function replay(events) {
+  let view = initialView();
+  for (const event of events) view = reduce(view, event);
+  return view;
+}
+
+test("the service's state shows as starting, then idle once the model is compiled", () => {
+  const hello = { type: "hello", protocol_version: 1 };
+  assert.equal(
+    replay([hello, { type: "state", state: "starting" }]).status,
+    "starting",
+  );
+  assert.equal(
+    replay([hello, { type: "state", state: "starting" }, {
+      type: "state",
+      state: "idle",
+    }]).status,
+    "idle",
+  );
+});
+
+test("tokens build the answer and done shows the device and the first token time", () => {
+  assert.deepEqual(
+    replay([
+      { type: "hello", protocol_version: 1 },
+      { type: "state", state: "idle" },
+      { type: "token", id: "r1", text: "Reescribe" },
+      { type: "token", id: "r1", text: " commits" },
+      { type: "done", id: "r1", device: "NPU", first_token_ms: 440 },
+    ]),
+    {
+      status: "done",
+      answer: "Reescribe commits",
+      device: "NPU",
+      firstToken: "0.4 s",
+    },
+  );
+});
+
+test("a new question's first token replaces the previous answer", () => {
+  const view = replay([
+    { type: "token", id: "r1", text: "Viejo" },
+    { type: "done", id: "r1", device: "NPU", first_token_ms: 440 },
+    { type: "token", id: "r2", text: "Nuevo" },
+  ]);
+  assert.equal(view.status, "answering");
+  assert.equal(view.answer, "Nuevo");
+});
+
+test("the first token time is shown in seconds with one decimal", () => {
+  assert.equal(firstTokenLabel(440), "0.4 s");
+  assert.equal(firstTokenLabel(1200), "1.2 s");
+});
