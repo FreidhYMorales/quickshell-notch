@@ -98,3 +98,27 @@ test("Ctrl+N mid-answer clears the screen once the answer is done, and at once o
     true,
   ]);
 });
+
+test("a new conversation asked for mid-answer also clears when the answer ends in an error or a lost connection", () => {
+  for (
+    const end of [
+      { type: "error", id: "q1", code: "starting" },
+      { type: "disconnected" },
+    ]
+  ) {
+    let turn = initialTurn();
+    for (
+      const event of [
+        { type: "asked", text: "¿qué es un rebase?" },
+        { type: "new_requested" },
+      ]
+    ) turn = reduceTurn(turn, event);
+    turn = reduceTurn(turn, end);
+    assert.equal(turn.clear, true, end.type);
+    assert.equal(
+      reduceTurn(turn, { type: "new_requested" }).clear,
+      true,
+      end.type,
+    );
+  }
+});
