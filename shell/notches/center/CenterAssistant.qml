@@ -4,8 +4,9 @@ import QtQuick
 import "../../config"
 import "../../services"
 
-// Assistant sub-view of the launcher: a question field over the answer the
-// npu-assistant service streams, and one status line (starting, service down,
+// Assistant sub-view of the launcher: a question field over the conversation
+// (earlier messages and the answer the npu-assistant service streams), and one
+// status line (starting, service down,
 // update needed, or the device and time to the first token).
 Item {
     id: root
@@ -70,8 +71,21 @@ Item {
                     forceActiveFocus();
                 }
                 Keys.onEscapePressed: root.back()
-                Keys.onReturnPressed: Assistant.ask(text)
-                Keys.onEnterPressed: Assistant.ask(text)
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_N && (event.modifiers & Qt.ControlModifier)) {
+                        Assistant.newConversation();
+                        clear();
+                        event.accepted = true;
+                    }
+                }
+                Keys.onReturnPressed: {
+                    Assistant.ask(text);
+                    clear();
+                }
+                Keys.onEnterPressed: {
+                    Assistant.ask(text);
+                    clear();
+                }
 
                 Text {
                     anchors.fill: parent
@@ -83,15 +97,22 @@ Item {
             }
         }
 
-        Text {
-            objectName: "assistant-answer"
-            width: parent.width
-            visible: root.view.answer !== ""
-            text: root.view.answer
-            wrapMode: Text.Wrap
-            color: root.scheme.onSurface
-            font.family: Fonts.family
-            font.pixelSize: Fonts.launcherItem
+        // The conversation's last messages, the streamed answer included:
+        // questions in the muted colour, answers in the text colour.
+        Repeater {
+            model: Assistant.conversation.slice(-Limits.assistantVisibleMessages)
+
+            Text {
+                required property var modelData
+
+                objectName: "assistant-message"
+                width: content.width
+                text: modelData.text
+                wrapMode: Text.Wrap
+                color: modelData.role === "user" ? root.scheme.muted : root.scheme.onSurface
+                font.family: Fonts.family
+                font.pixelSize: Fonts.launcherItem
+            }
         }
 
         Text {
