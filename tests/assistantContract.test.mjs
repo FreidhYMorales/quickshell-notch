@@ -1,4 +1,4 @@
-// Replays the npu-assistant service's contract examples (protocol v3).
+// Replays the npu-assistant service's contract examples (protocol v4).
 // The fixtures are copies of npu-assistant's tests/contract/*.json: when the
 // service bumps PROTOCOL_VERSION, copy them again and update the expectations.
 import { test } from "node:test";
@@ -10,6 +10,7 @@ import {
   reduce,
 } from "../shell/logic/assistantState.mjs";
 import { reduceConversation } from "../shell/logic/assistantConversation.mjs";
+import { confirmMessage } from "../shell/logic/assistantConfirm.mjs";
 import {
   initialList,
   reduceList,
@@ -19,7 +20,9 @@ import {
 const DIR = new URL("./fixtures/assistant-contract/", import.meta.url);
 
 const EXPECTED_STATUS = {
+  "clear_history.json": "idle",
   "conversations.json": "idle",
+  "delete_conversation.json": "idle",
   "done.json": "done",
   "error.json": "starting",
   "error-protocol-mismatch.json": "mismatch",
@@ -42,7 +45,7 @@ test("every contract example has an expected status", () => {
 
 test("each contract example reduces to its expected status", () => {
   const names = Object.keys(EXPECTED_STATUS);
-  assert.equal(names.length, 12);
+  assert.equal(names.length, 14);
   for (const name of names) {
     const event = JSON.parse(readFileSync(new URL(name, DIR), "utf8"));
     assert.equal(
@@ -58,7 +61,7 @@ function example(name) {
 }
 
 test("the client speaks the protocol version of the contract examples", () => {
-  assert.equal(PROTOCOL_VERSION, 3);
+  assert.equal(PROTOCOL_VERSION, 4);
   assert.equal(example("hello.json").protocol_version, PROTOCOL_VERSION);
 });
 
@@ -81,4 +84,15 @@ test("the conversations example fills the list with its first row selected", () 
     started_at: 1765890000.0,
     title: "¿qué es un rebase?",
   });
+});
+
+test("a confirmed delete or clear sends what the contract examples show", () => {
+  assert.deepEqual(
+    confirmMessage({ kind: "delete", id: 2, title: "¿qué es un rebase?" }),
+    example("delete_conversation.json"),
+  );
+  assert.deepEqual(
+    confirmMessage({ kind: "clear" }),
+    example("clear_history.json"),
+  );
 });

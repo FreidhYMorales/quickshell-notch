@@ -4,6 +4,7 @@ import QtQuick
 import "../../config"
 import "../../services"
 import "../../logic/assistantList.mjs" as AssistantList
+import "../../logic/assistantConfirm.mjs" as AssistantConfirm
 
 // Assistant sub-view of the launcher: a question field over the conversation
 // (earlier messages and the answer the npu-assistant service streams), and one
@@ -29,6 +30,7 @@ Item {
     }
 
     function showList(on: bool): void {
+        Assistant.cancelConfirm();
         root.listing = on;
         question.clear();
         if (on)
@@ -52,7 +54,17 @@ Item {
 
     // Enter: resume the selected conversation in the list, else ask the question.
     function submit(): void {
-        if (root.listing) {
+        const action = AssistantConfirm.enterAction(Assistant.pending, question.text);
+        if (action === "confirm") {
+            Assistant.confirm(root.listing ? question.text : "");
+            return;
+        }
+        if (action === "dismiss")
+            Assistant.cancelConfirm();
+        if (root.listing && question.text.trim() === "/clear") {
+            Assistant.askClear();
+            question.clear();
+        } else if (root.listing) {
             Assistant.resumeSelected();
             root.showList(false);
         } else {
@@ -97,14 +109,25 @@ Item {
                 font.family: Fonts.family
                 font.pixelSize: Fonts.launcherItem
                 // Each opening starts from an empty question.
+                // A confirmation never outlives the view it was asked in.
                 onVisibleChanged: if (visible) {
+                    Assistant.cancelConfirm();
                     root.listing = false;
                     clear();
                     forceActiveFocus();
                 }
                 onTextChanged: if (root.listing)
                     Assistant.listConversations(text)
-                Keys.onEscapePressed: root.listing ? root.showList(false) : root.back()
+                Keys.onEscapePressed: {
+                    if (Assistant.pending !== null)
+                        Assistant.cancelConfirm();
+                    else if (root.listing)
+                        root.showList(false);
+                    else
+                        root.back();
+                }
+                Keys.onDeletePressed: if (root.listing && question.text === "")
+                    Assistant.askDelete()
                 Keys.onTabPressed: {
                     if (root.listing || root.view.status !== "answering")
                         root.showList(!root.listing);
@@ -178,6 +201,17 @@ Item {
             visible: root.listing
             text: root.emptyList !== "" ? root.emptyList : Strings.assistantListHint
             color: root.scheme.muted
+            font.family: Fonts.family
+            font.pixelSize: Fonts.launcherItem
+        }
+
+        Text {
+            objectName: "assistant-confirm"
+            width: parent.width
+            visible: Assistant.pending !== null
+            text: Assistant.pending === null ? "" : Assistant.pending.kind === "clear" ? Strings.assistantConfirmClear : Strings.assistantConfirmDelete.arg(Assistant.pending.title)
+            wrapMode: Text.Wrap
+            color: root.scheme.primary
             font.family: Fonts.family
             font.pixelSize: Fonts.launcherItem
         }
