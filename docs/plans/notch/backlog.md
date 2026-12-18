@@ -77,6 +77,7 @@
 65. [ ] As the maintainer, I want every QtTest probe to fail when QtTest aborts its test (for example a key or click sent before the window has the keyboard, "window not shown") so that no probe can pass without having run its checks (found in #61: `controlcenter-resource-focus` exited 0 that way; probes judged by exit code alone, such as `controlcenter-resource-pointer` and the control-center runners without a success line, may share it). Requires: none
 66. [~] As a user, I want an assistant mode in the launcher, opened with `launcher assistant`, that streams a short Spanish answer from the npu-assistant service and shows its starting and error states so that I can ask quick questions from the notch (cross-repo: npu-assistant story 01, protocol v1). Requires: none
 67. [~] As a user, I want the assistant mode to show my last conversation after a restart and start a new one with Ctrl+N or "/new" so that I can pick up where I left off (cross-repo: npu-assistant story 22, protocol v2). Requires: #66
+68. [~] As a user, I want a conversation list in the assistant mode, opened with Tab, filtered by typing and resumed with Enter so that I can find and continue an earlier conversation (cross-repo: npu-assistant story 23, protocol v3). Requires: #67
 
 ## Wallpaper work status
 
