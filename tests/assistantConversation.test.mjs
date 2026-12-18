@@ -19,3 +19,24 @@ test("the service's history fills the conversation shown above the answer", () =
     [],
   );
 });
+
+test("a question and its streamed answer are added at the end of the conversation", () => {
+  let messages = [
+    { role: "user", text: "¿qué es un rebase?" },
+    { role: "assistant", text: "Reescribe commits de una rama." },
+  ];
+  for (
+    const event of [
+      { type: "asked", text: "¿y un merge?" },
+      { type: "token", id: "q2", text: "Une" },
+      { type: "token", id: "q2", text: " ramas." },
+      { type: "done", id: "q2", device: "NPU", first_token_ms: 400 },
+    ]
+  ) messages = reduceConversation(messages, event);
+  assert.deepEqual(messages, [
+    { role: "user", text: "¿qué es un rebase?" },
+    { role: "assistant", text: "Reescribe commits de una rama." },
+    { role: "user", text: "¿y un merge?" },
+    { role: "assistant", text: "Une ramas." },
+  ]);
+});
