@@ -60,3 +60,9 @@ test("a new conversation empties the conversation shown", () => {
     [],
   );
 });
+
+test("only the whole text /clear is the clear command", () => {
+  assert.equal(commandFor("/clear"), "clear");
+  assert.equal(commandFor(" /clear  "), "clear");
+  assert.equal(commandFor("/clear todo"), null);
+});
