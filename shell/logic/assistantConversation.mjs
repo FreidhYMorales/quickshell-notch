@@ -3,8 +3,16 @@
 // "asked" is a local event the client adds when it sends a question.
 // Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
 
+// Slash commands typed as the whole question, like a TUI's: "/new" -> "new".
+const COMMANDS = { "/new": "new" };
+
+export function commandFor(text) {
+  return COMMANDS[text.trim()] ?? null;
+}
+
 export function reduceConversation(messages, event) {
   if (event.type === "history") return event.messages.slice();
+  if (event.type === "new_conversation") return [];
   if (event.type === "asked") {
     return messages.concat([{ role: "user", text: event.text }]);
   }
