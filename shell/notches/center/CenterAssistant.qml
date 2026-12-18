@@ -52,7 +52,12 @@ Item {
 
     // Enter: resume the selected conversation in the list, else ask the question.
     function submit(): void {
-        if (root.listing) {
+        if (Assistant.pending !== null) {
+            Assistant.confirm(root.listing ? question.text : "");
+        } else if (root.listing && question.text.trim() === "/clear") {
+            Assistant.askClear();
+            question.clear();
+        } else if (root.listing) {
             Assistant.resumeSelected();
             root.showList(false);
         } else {
@@ -104,7 +109,16 @@ Item {
                 }
                 onTextChanged: if (root.listing)
                     Assistant.listConversations(text)
-                Keys.onEscapePressed: root.listing ? root.showList(false) : root.back()
+                Keys.onEscapePressed: {
+                    if (Assistant.pending !== null)
+                        Assistant.cancelConfirm();
+                    else if (root.listing)
+                        root.showList(false);
+                    else
+                        root.back();
+                }
+                Keys.onDeletePressed: if (root.listing && question.text === "")
+                    Assistant.askDelete()
                 Keys.onTabPressed: {
                     if (root.listing || root.view.status !== "answering")
                         root.showList(!root.listing);
@@ -178,6 +192,17 @@ Item {
             visible: root.listing
             text: root.emptyList !== "" ? root.emptyList : Strings.assistantListHint
             color: root.scheme.muted
+            font.family: Fonts.family
+            font.pixelSize: Fonts.launcherItem
+        }
+
+        Text {
+            objectName: "assistant-confirm"
+            width: parent.width
+            visible: Assistant.pending !== null
+            text: Assistant.pending === null ? "" : Assistant.pending.kind === "clear" ? Strings.assistantConfirmClear : Strings.assistantConfirmDelete.arg(Assistant.pending.title)
+            wrapMode: Text.Wrap
+            color: root.scheme.primary
             font.family: Fonts.family
             font.pixelSize: Fonts.launcherItem
         }

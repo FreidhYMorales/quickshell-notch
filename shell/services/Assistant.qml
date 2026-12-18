@@ -7,12 +7,14 @@ import "../config"
 import "../logic/assistantState.mjs" as AssistantState
 import "../logic/assistantConversation.mjs" as AssistantConversation
 import "../logic/assistantList.mjs" as AssistantList
+import "../logic/assistantConfirm.mjs" as AssistantConfirm
 
-// The one client of the npu-assistant service (protocol v3): keeps its Unix
+// The one client of the npu-assistant service (protocol v4): keeps its Unix
 // socket connected, sends questions and reduces the service's messages to
 // `view` (status, current answer) and `conversation` (earlier messages) for
 // the launcher's assistant mode, plus `list` (the conversation list the
-// service last sent, with its selected row). Smoke runs never connect.
+// service last sent, with its selected row) and `pending` (the delete or
+// clear waiting for a confirmation). Smoke runs never connect.
 Singleton {
     id: root
 
@@ -20,6 +22,7 @@ Singleton {
     property var view: AssistantState.initialView()
     property var conversation: []
     property var list: AssistantList.initialList()
+    property var pending: null
     property int nextId: 1
     readonly property bool canAsk: socket.connected && (view.status === "idle" || view.status === "done")
 
@@ -27,6 +30,10 @@ Singleton {
     function ask(text: string): void {
         if (AssistantConversation.commandFor(text) === "new") {
             root.newConversation();
+            return;
+        }
+        if (AssistantConversation.commandFor(text) === "clear") {
+            root.askClear();
             return;
         }
         if (!root.canAsk || text.trim() === "")
@@ -75,6 +82,38 @@ Singleton {
             type: "move",
             by: by
         });
+    }
+
+    // Del on the selected row and "/clear" ask first; ignored while an answer streams.
+    function askDelete(): void {
+        if (root.view.status !== "answering")
+            root.pending = AssistantConfirm.reduceConfirm(root.pending, {
+                type: "delete",
+                conversation: AssistantList.selectedConversation(root.list)
+            });
+    }
+
+    function askClear(): void {
+        if (root.view.status !== "answering")
+            root.pending = AssistantConfirm.reduceConfirm(root.pending, {
+                type: "clear"
+            });
+    }
+
+    function cancelConfirm(): void {
+        root.pending = AssistantConfirm.reduceConfirm(root.pending, {
+            type: "cancel"
+        });
+    }
+
+    // Enter on the confirmation: send it, then list again with `filterText`.
+    function confirm(filterText: string): void {
+        const message = AssistantConfirm.confirmMessage(root.pending);
+        root.cancelConfirm();
+        if (message === null || !socket.connected || root.view.status === "answering")
+            return;
+        root.send(message);
+        root.listConversations(filterText);
     }
 
     // Resume the selected conversation; the service answers with its "history".

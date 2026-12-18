@@ -66,7 +66,10 @@ Singleton {
     readonly property string assistantYesterday: "ayer"
     readonly property string assistantNoHistory: "todavía no hay conversaciones"
     readonly property string assistantNoResults: "sin resultados"
-    readonly property string assistantListHint: "↑↓ elegir · Enter retomar · Tab chat"
+    readonly property string assistantListHint: "↑↓ elegir · Enter retomar · Del borrar · Tab chat"
+    // Confirmations before deleting; %1 = the conversation's title.
+    readonly property string assistantConfirmDelete: "¿borrar «%1»? Enter confirma · Esc cancela"
+    readonly property string assistantConfirmClear: "¿borrar todo el historial? Enter confirma · Esc cancela"
     readonly property string securityFingerprintUnlock: "Fingerprint unlock"
     readonly property string securityRegistered: "Registered fingers"
     readonly property string securityAdd: "Add a finger"
