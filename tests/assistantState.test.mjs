@@ -59,3 +59,29 @@ test("the first token time is shown in seconds with one decimal", () => {
   assert.equal(firstTokenLabel(440), "0.4 s");
   assert.equal(firstTokenLabel(1200), "1.2 s");
 });
+
+test("a lost connection shows the service as down, even mid-answer", () => {
+  assert.equal(replay([{ type: "disconnected" }]).status, "down");
+  assert.equal(
+    replay([{ type: "token", id: "r1", text: "Reescribe" }, {
+      type: "disconnected",
+    }]).status,
+    "down",
+  );
+});
+
+test("a protocol mismatch asks for an update and a refusal while compiling shows starting", () => {
+  assert.equal(
+    replay([{ type: "error", id: null, code: "protocol_mismatch" }]).status,
+    "mismatch",
+  );
+  assert.equal(
+    replay([{ type: "state", state: "idle" }, {
+      type: "error",
+      id: "r1",
+      code: "starting",
+    }])
+      .status,
+    "starting",
+  );
+});
