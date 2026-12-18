@@ -4,7 +4,6 @@ import QtQuick
 import "../../config"
 import "../../services"
 import "../../logic/assistantList.mjs" as AssistantList
-import "../../logic/assistantConfirm.mjs" as AssistantConfirm
 
 // Assistant sub-view of the launcher: a question field over the conversation
 // (earlier messages and the answer the npu-assistant service streams), and one
@@ -30,7 +29,6 @@ Item {
     }
 
     function showList(on: bool): void {
-        Assistant.cancelConfirm();
         root.listing = on;
         question.clear();
         if (on)
@@ -54,14 +52,9 @@ Item {
 
     // Enter: resume the selected conversation in the list, else ask the question.
     function submit(): void {
-        const action = AssistantConfirm.enterAction(Assistant.pending, question.text);
-        if (action === "confirm") {
+        if (Assistant.pending !== null) {
             Assistant.confirm(root.listing ? question.text : "");
-            return;
-        }
-        if (action === "dismiss")
-            Assistant.cancelConfirm();
-        if (root.listing && question.text.trim() === "/clear") {
+        } else if (root.listing && question.text.trim() === "/clear") {
             Assistant.askClear();
             question.clear();
         } else if (root.listing) {
@@ -109,9 +102,7 @@ Item {
                 font.family: Fonts.family
                 font.pixelSize: Fonts.launcherItem
                 // Each opening starts from an empty question.
-                // A confirmation never outlives the view it was asked in.
                 onVisibleChanged: if (visible) {
-                    Assistant.cancelConfirm();
                     root.listing = false;
                     clear();
                     forceActiveFocus();

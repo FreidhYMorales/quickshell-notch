@@ -24,11 +24,3 @@ export function confirmMessage(pending) {
   }
   return { type: "clear_history" };
 }
-
-// What Enter does: "submit" with nothing pending; "confirm" a pending delete or
-// clear only on an empty field; "dismiss" it when text was typed, since that
-// Enter was meant for the text, not for the confirmation.
-export function enterAction(pending, text) {
-  if (pending === null) return "submit";
-  return text.trim() === "" ? "confirm" : "dismiss";
-}
