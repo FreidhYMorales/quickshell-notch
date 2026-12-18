@@ -3,17 +3,37 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../config"
 import "../../services"
+import "../../logic/assistantList.mjs" as AssistantList
 
 // Assistant sub-view of the launcher: a question field over the conversation
 // (earlier messages and the answer the npu-assistant service streams), and one
 // status line (starting, service down,
-// update needed, or the device and time to the first token).
+// update needed, or the device and time to the first token). Tab swaps the
+// conversation for the conversation list: typing filters it, arrows select,
+// Enter resumes, Esc or Tab goes back to the chat.
 Item {
     id: root
 
     required property var screen
     readonly property var scheme: Colours.paletteFor(screen)
     readonly property var view: Assistant.view
+    property bool listing: false
+    readonly property string emptyList: {
+        switch (AssistantList.emptyState(Assistant.list, question.text)) {
+        case "noHistory":
+            return Strings.assistantNoHistory;
+        case "noResults":
+            return Strings.assistantNoResults;
+        }
+        return "";
+    }
+
+    function showList(on: bool): void {
+        root.listing = on;
+        question.clear();
+        if (on)
+            Assistant.listConversations("");
+    }
     readonly property string statusLine: {
         switch (view.status) {
         case "starting":
@@ -29,6 +49,17 @@ Item {
     }
 
     signal back
+
+    // Enter: resume the selected conversation in the list, else ask the question.
+    function submit(): void {
+        if (root.listing) {
+            Assistant.resumeSelected();
+            root.showList(false);
+        } else {
+            Assistant.ask(question.text);
+            question.clear();
+        }
+    }
 
     implicitHeight: content.implicitHeight
 
@@ -67,10 +98,21 @@ Item {
                 font.pixelSize: Fonts.launcherItem
                 // Each opening starts from an empty question.
                 onVisibleChanged: if (visible) {
+                    root.listing = false;
                     clear();
                     forceActiveFocus();
                 }
-                Keys.onEscapePressed: root.back()
+                onTextChanged: if (root.listing)
+                    Assistant.listConversations(text)
+                Keys.onEscapePressed: root.listing ? root.showList(false) : root.back()
+                Keys.onTabPressed: {
+                    if (root.listing || root.view.status !== "answering")
+                        root.showList(!root.listing);
+                }
+                Keys.onUpPressed: if (root.listing)
+                    Assistant.moveSelection(-1)
+                Keys.onDownPressed: if (root.listing)
+                    Assistant.moveSelection(1)
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_N && (event.modifiers & Qt.ControlModifier)) {
                         Assistant.newConversation();
@@ -78,19 +120,13 @@ Item {
                         event.accepted = true;
                     }
                 }
-                Keys.onReturnPressed: {
-                    Assistant.ask(text);
-                    clear();
-                }
-                Keys.onEnterPressed: {
-                    Assistant.ask(text);
-                    clear();
-                }
+                Keys.onReturnPressed: root.submit()
+                Keys.onEnterPressed: root.submit()
 
                 Text {
                     anchors.fill: parent
                     visible: question.text.length === 0
-                    text: Strings.assistantPlaceholder
+                    text: root.listing ? Strings.assistantSearch : Strings.assistantPlaceholder
                     color: root.scheme.muted
                     font: question.font
                 }
@@ -100,7 +136,7 @@ Item {
         // The conversation's last messages, the streamed answer included:
         // questions in the muted colour, answers in the text colour.
         Repeater {
-            model: Assistant.conversation.slice(-Limits.assistantVisibleMessages)
+            model: root.listing ? [] : Assistant.conversation.slice(-Limits.assistantVisibleMessages)
 
             Text {
                 required property var modelData
@@ -113,6 +149,37 @@ Item {
                 font.family: Fonts.family
                 font.pixelSize: Fonts.launcherItem
             }
+        }
+
+        // The conversation list: newest first, the selected row marked.
+        Repeater {
+            model: root.listing ? Assistant.list.conversations : []
+
+            Text {
+                required property var modelData
+                required property int index
+
+                objectName: "assistant-conversation"
+                width: content.width
+                text: (index === Assistant.list.selected ? "▸ " : "  ") + AssistantList.dateLabel(modelData.started_at, new Date(), {
+                    today: Strings.assistantToday,
+                    yesterday: Strings.assistantYesterday
+                }) + "   " + modelData.title
+                elide: Text.ElideRight
+                color: index === Assistant.list.selected ? root.scheme.onSurface : root.scheme.muted
+                font.family: Fonts.family
+                font.pixelSize: Fonts.launcherItem
+            }
+        }
+
+        Text {
+            objectName: "assistant-list-hint"
+            width: parent.width
+            visible: root.listing
+            text: root.emptyList !== "" ? root.emptyList : Strings.assistantListHint
+            color: root.scheme.muted
+            font.family: Fonts.family
+            font.pixelSize: Fonts.launcherItem
         }
 
         Text {
