@@ -25,3 +25,24 @@ export function dateLabel(startedAt, now, words) {
   if (day === yesterday) return words.yesterday;
   return pad(started.getDate()) + "/" + pad(started.getMonth() + 1);
 }
+
+// The list the service last sent (newest first) and the selected row.
+export function initialList() {
+  return { conversations: [], selected: 0 };
+}
+
+export function reduceList(list, event) {
+  if (event.type === "conversations") {
+    return { conversations: event.conversations.slice(), selected: 0 };
+  }
+  if (event.type === "move") {
+    const last = Math.max(list.conversations.length - 1, 0);
+    const selected = Math.min(Math.max(list.selected + event.by, 0), last);
+    return { conversations: list.conversations, selected: selected };
+  }
+  return list;
+}
+
+export function selectedConversation(list) {
+  return list.conversations[list.selected] ?? null;
+}
