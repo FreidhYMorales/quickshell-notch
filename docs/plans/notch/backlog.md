@@ -78,6 +78,7 @@
 66. [~] As a user, I want an assistant mode in the launcher, opened with `launcher assistant`, that streams a short Spanish answer from the npu-assistant service and shows its starting and error states so that I can ask quick questions from the notch (cross-repo: npu-assistant story 01, protocol v1). Requires: none
 67. [~] As a user, I want the assistant mode to show my last conversation after a restart and start a new one with Ctrl+N or "/new" so that I can pick up where I left off (cross-repo: npu-assistant story 22, protocol v2). Requires: #66
 68. [~] As a user, I want a conversation list in the assistant mode, opened with Tab, filtered by typing and resumed with Enter so that I can find and continue an earlier conversation (cross-repo: npu-assistant story 23, protocol v3). Requires: #67
+69. [~] As a user, I want to delete a conversation with Del and clear everything with "/clear", each after a confirmation, so that I control what the assistant keeps (cross-repo: npu-assistant story 24, protocol v4). Requires: #68
 
 ## Wallpaper work status
 
