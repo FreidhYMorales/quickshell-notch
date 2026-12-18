@@ -22,7 +22,8 @@ Item {
     readonly property bool webappMode: view.sub === "webapp"
     readonly property bool screensaverMode: view.sub === "screensaver"
     readonly property bool securityMode: view.sub === "security"
-    readonly property bool searchMode: root.visible && !root.themeMode && !root.keybindsMode && !root.webappMode && !root.screensaverMode && !root.securityMode && !root.wallpaperMode
+    readonly property bool assistantMode: view.sub === "assistant"
+    readonly property bool searchMode: root.visible && !root.assistantMode && !root.themeMode && !root.keybindsMode && !root.webappMode && !root.screensaverMode && !root.securityMode && !root.wallpaperMode
     readonly property bool commandMode: (view.query ?? "").startsWith(">")
     readonly property var results: commandMode ? LauncherSearch.rankApps(Strings.launcherCommands, (view.query ?? "").slice(1)) : LauncherSearch.rankApps(Apps.list, view.query ?? "")
     readonly property int resultsTargetHeight: Math.max(1, Math.min(Layout.launcherRows, root.results.length)) * Layout.launcherRowHeight
@@ -80,7 +81,7 @@ Item {
     }
 
     // The same padding on every side of the content (inside the ears).
-    implicitHeight: (root.themeMode ? themeView.implicitHeight : root.keybindsMode ? keybindsView.implicitHeight : root.webappMode ? webappView.implicitHeight : root.screensaverMode ? screensaverView.implicitHeight : root.securityMode ? securityView.implicitHeight : root.wallpaperMode ? wallpaperView.implicitHeight : root.launcherFixedHeight - 2 * Layout.launcherPad + root.resultsTargetHeight) + 2 * Layout.launcherPad
+    implicitHeight: (root.assistantMode ? assistantView.implicitHeight : root.themeMode ? themeView.implicitHeight : root.keybindsMode ? keybindsView.implicitHeight : root.webappMode ? webappView.implicitHeight : root.screensaverMode ? screensaverView.implicitHeight : root.securityMode ? securityView.implicitHeight : root.wallpaperMode ? wallpaperView.implicitHeight : root.launcherFixedHeight - 2 * Layout.launcherPad + root.resultsTargetHeight) + 2 * Layout.launcherPad
 
     NotchEarShape {
         anchors.fill: parent
@@ -186,9 +187,23 @@ Item {
         })
     }
 
+    // Opened with `launcher assistant`; Esc closes the launcher.
+    CenterAssistant {
+        id: assistantView
+        visible: root.assistantMode
+        screen: root.screen
+        x: Layout.earRadius + Layout.launcherPad
+        y: Layout.launcherPad
+        width: parent.width - 2 * (Layout.earRadius + Layout.launcherPad)
+        onBack: root.send({
+            type: "Close",
+            monitor: root.screen.name
+        })
+    }
+
     Column {
         id: column
-        visible: !root.wallpaperMode && !root.themeMode && !root.keybindsMode && !root.webappMode && !root.screensaverMode && !root.securityMode
+        visible: !root.assistantMode && !root.wallpaperMode && !root.themeMode && !root.keybindsMode && !root.webappMode && !root.screensaverMode && !root.securityMode
 
         anchors.left: parent.left
         anchors.right: parent.right
