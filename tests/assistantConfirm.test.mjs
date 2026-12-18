@@ -32,3 +32,12 @@ test("/clear asks before clearing everything; Enter sends the clear", () => {
   assert.deepEqual(confirmMessage(asking), { type: "clear_history" });
   assert.equal(confirmMessage(null), null);
 });
+
+test("Enter confirms only on an empty field; typed text dismisses the confirmation", () => {
+  const asking = reduceConfirm(null, { type: "delete", conversation: REBASE });
+  assert.equal(enterAction(asking, ""), "confirm");
+  assert.equal(enterAction(asking, "  "), "confirm");
+  assert.equal(enterAction(asking, "¿qué es un merge?"), "dismiss");
+  assert.equal(enterAction(null, "¿qué es un merge?"), "submit");
+  assert.equal(enterAction(null, ""), "submit");
+});
