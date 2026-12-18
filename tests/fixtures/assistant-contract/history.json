@@ -1,0 +1,7 @@
+{
+  "type": "history",
+  "messages": [
+    { "role": "user", "text": "¿qué es un rebase?" },
+    { "role": "assistant", "text": "Reescribe commits de una rama." }
+  ]
+}

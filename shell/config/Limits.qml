@@ -36,4 +36,6 @@ Singleton {
     readonly property int historyInline: 3
     readonly property int recordingCountdown: 5
     readonly property int recordingReservationAttempts: 10
+    // Assistant mode: the last messages of the conversation shown above the field.
+    readonly property int assistantVisibleMessages: 6
 }
