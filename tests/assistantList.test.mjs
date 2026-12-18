@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   dateLabel,
+  emptyState,
   initialList,
   reduceList,
   selectedConversation,
@@ -65,4 +66,20 @@ test("arrows move the selection within the list and a new list selects its first
   assert.equal(selectedConversation(list), REBASE);
   list = reduceList(list, { type: "conversations", conversations: [] });
   assert.equal(selectedConversation(list), null);
+});
+
+test("an empty list says there is no history yet, or no results for a filter", () => {
+  const empty = reduceList(initialList(), {
+    type: "conversations",
+    conversations: [],
+  });
+  assert.equal(emptyState(empty, ""), "noHistory");
+  assert.equal(emptyState(empty, "  "), "noHistory");
+  assert.equal(emptyState(empty, "rebase"), "noResults");
+  const full = reduceList(initialList(), {
+    type: "conversations",
+    conversations: [GIT],
+  });
+  assert.equal(emptyState(full, ""), "");
+  assert.equal(emptyState(full, "git"), "");
 });
