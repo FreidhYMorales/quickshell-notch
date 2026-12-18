@@ -30,6 +30,11 @@ export function reduce(view, event) {
     return withChanges(view, { status: ERROR_STATUS[event.code] });
   }
   if (event.type === "state") return withChanges(view, { status: event.state });
+  // A new conversation clears the answer; starting, down or mismatch stay shown.
+  if (event.type === "new_conversation") {
+    const status = view.status === "done" ? "idle" : view.status;
+    return withChanges(initialView(), { status: status });
+  }
   if (event.type === "token") {
     const answer = view.status === "answering"
       ? view.answer + event.text
