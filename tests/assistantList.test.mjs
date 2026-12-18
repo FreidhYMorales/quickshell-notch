@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dateLabel } from "../shell/logic/assistantList.mjs";
+import {
+  dateLabel,
+  initialList,
+  reduceList,
+  selectedConversation,
+} from "../shell/logic/assistantList.mjs";
 
 const WORDS = { today: "hoy", yesterday: "ayer" };
 const seconds = (date) => date.getTime() / 1000;
@@ -35,4 +40,29 @@ test("a conversation's start reads as today with its time, yesterday, or day/mon
     ),
     "31/12",
   );
+});
+
+const GIT = { id: 1, started_at: 1000, title: "¿qué es git?" };
+const REBASE = { id: 2, started_at: 1030, title: "¿qué es un rebase?" };
+const MERGE = { id: 3, started_at: 1060, title: "¿y un merge?" };
+
+test("arrows move the selection within the list and a new list selects its first row", () => {
+  let list = reduceList(initialList(), {
+    type: "conversations",
+    conversations: [MERGE, REBASE, GIT],
+  });
+  assert.equal(selectedConversation(list), MERGE);
+  list = reduceList(list, { type: "move", by: -1 });
+  assert.equal(selectedConversation(list), MERGE);
+  list = reduceList(reduceList(list, { type: "move", by: 1 }), {
+    type: "move",
+    by: 1,
+  });
+  assert.equal(selectedConversation(list), GIT);
+  list = reduceList(list, { type: "move", by: 1 });
+  assert.equal(selectedConversation(list), GIT);
+  list = reduceList(list, { type: "conversations", conversations: [REBASE] });
+  assert.equal(selectedConversation(list), REBASE);
+  list = reduceList(list, { type: "conversations", conversations: [] });
+  assert.equal(selectedConversation(list), null);
 });
