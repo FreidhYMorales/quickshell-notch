@@ -1,9 +1,9 @@
 // Assistant mode: reduces the npu-assistant service's socket messages
-// (protocol v2, see the service's tests/contract) to what the mode shows.
+// (protocol v3, see the service's tests/contract) to what the mode shows.
 // Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
 
 // The npu-assistant protocol version this client speaks.
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 export function initialView() {
   return { status: "idle", answer: "", device: "", firstToken: "" };
