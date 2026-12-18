@@ -46,3 +46,9 @@ export function reduceList(list, event) {
 export function selectedConversation(list) {
   return list.conversations[list.selected] ?? null;
 }
+
+// Why the list is empty, for the view: "noHistory", "noResults", or "" when it is not.
+export function emptyState(list, filterText) {
+  if (list.conversations.length > 0) return "";
+  return filterText.trim() === "" ? "noHistory" : "noResults";
+}
