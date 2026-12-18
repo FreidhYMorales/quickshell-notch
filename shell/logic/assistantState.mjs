@@ -14,7 +14,16 @@ function withChanges(view, changes) {
   return Object.assign({}, view, changes);
 }
 
+// Service error codes and the status each one shows.
+const ERROR_STATUS = { protocol_mismatch: "mismatch", starting: "starting" };
+
 export function reduce(view, event) {
+  if (event.type === "disconnected") {
+    return withChanges(view, { status: "down" });
+  }
+  if (event.type === "error" && ERROR_STATUS[event.code]) {
+    return withChanges(view, { status: ERROR_STATUS[event.code] });
+  }
   if (event.type === "state") return withChanges(view, { status: event.state });
   if (event.type === "token") {
     const answer = view.status === "answering"
