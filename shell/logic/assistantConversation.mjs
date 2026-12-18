@@ -4,7 +4,7 @@
 // Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
 
 // Slash commands typed as the whole question, like a TUI's: "/new" -> "new".
-const COMMANDS = { "/new": "new" };
+const COMMANDS = { "/new": "new", "/clear": "clear" };
 
 export function commandFor(text) {
   return COMMANDS[text.trim()] ?? null;
