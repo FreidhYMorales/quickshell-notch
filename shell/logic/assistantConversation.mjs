@@ -46,7 +46,11 @@ export function reduceTurn(turn, event) {
     }
     return { inFlight: false, newPending: false, clear: true };
   }
-  if (event.type === "done") {
+  // An answer ends with done, an error or a lost connection.
+  if (
+    event.type === "done" || event.type === "error" ||
+    event.type === "disconnected"
+  ) {
     return { inFlight: false, newPending: false, clear: turn.newPending };
   }
   return { inFlight: turn.inFlight, newPending: turn.newPending, clear: false };
