@@ -150,7 +150,8 @@ Singleton {
 
     // Opens the power menu on the focused monitor, optionally preselecting an
     // action (unknown names preselect nothing).
-    function toggleLauncher() {
+    // `sub` opens the launcher straight in that sub-view (null: the search).
+    function toggleLauncher(sub) {
         const monitor = Hyprland.focusedMonitor?.name;
         if (!monitor) {
             console.warn("CenterStore: no focused monitor for the launcher");
@@ -158,7 +159,8 @@ Singleton {
         }
         dispatch({
             type: "LauncherToggle",
-            monitor: monitor
+            monitor: monitor,
+            sub: sub ?? null
         });
     }
 
@@ -183,7 +185,12 @@ Singleton {
             target: "launcher"
 
             function toggle(): void {
-                root.toggleLauncher();
+                root.toggleLauncher(null);
+            }
+
+            // `launcher assistant` (SUPER+I): the npu-assistant mode.
+            function assistant(): void {
+                root.toggleLauncher("assistant");
             }
         }
     }

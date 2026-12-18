@@ -52,6 +52,14 @@ Singleton {
     readonly property string webappTitle: "Webapp"
     readonly property string screensaverTitle: "Screensaver"
     readonly property string securityTitle: "Security"
+    // Assistant mode (npu-assistant service), in Spanish like its answers.
+    // assistantMeta: %1 = device, %2 = time to the first token.
+    readonly property string assistantGlyph: "✦"
+    readonly property string assistantPlaceholder: "Preguntá algo"
+    readonly property string assistantStarting: "iniciando (compilando modelo)"
+    readonly property string assistantDown: "servicio caído · reintentando"
+    readonly property string assistantMismatch: "actualizá el asistente"
+    readonly property string assistantMeta: "%1 · primer token %2"
     readonly property string securityFingerprintUnlock: "Fingerprint unlock"
     readonly property string securityRegistered: "Registered fingers"
     readonly property string securityAdd: "Add a finger"

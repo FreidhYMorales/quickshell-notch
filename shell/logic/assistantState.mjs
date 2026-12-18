@@ -1,0 +1,44 @@
+// Assistant mode: reduces the npu-assistant service's socket messages
+// (protocol v1, see the service's tests/contract) to what the mode shows.
+// Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
+
+export function initialView() {
+  return { status: "idle", answer: "", device: "", firstToken: "" };
+}
+
+export function firstTokenLabel(ms) {
+  return (ms / 1000).toFixed(1) + " s";
+}
+
+function withChanges(view, changes) {
+  return Object.assign({}, view, changes);
+}
+
+// Service error codes and the status each one shows.
+const ERROR_STATUS = { protocol_mismatch: "mismatch", starting: "starting" };
+
+export function reduce(view, event) {
+  if (event.type === "disconnected") {
+    // The service closes the connection right after a mismatch: keep it shown.
+    if (view.status === "mismatch") return view;
+    return withChanges(view, { status: "down" });
+  }
+  if (event.type === "error" && ERROR_STATUS[event.code]) {
+    return withChanges(view, { status: ERROR_STATUS[event.code] });
+  }
+  if (event.type === "state") return withChanges(view, { status: event.state });
+  if (event.type === "token") {
+    const answer = view.status === "answering"
+      ? view.answer + event.text
+      : event.text;
+    return withChanges(view, { status: "answering", answer: answer });
+  }
+  if (event.type === "done") {
+    return withChanges(view, {
+      status: "done",
+      device: event.device,
+      firstToken: firstTokenLabel(event.first_token_ms),
+    });
+  }
+  return view;
+}

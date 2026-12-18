@@ -85,4 +85,6 @@ Singleton {
 
     // OLED pixel shift: the idle content moves one pixel this often.
     readonly property int pixelShift: 180000
+    // Pause before the assistant client retries the npu-assistant socket.
+    readonly property int assistantReconnect: 2000
 }
