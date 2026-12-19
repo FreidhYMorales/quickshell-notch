@@ -1,7 +1,6 @@
 import QtQuick
 import QtTest
 import Quickshell
-import "../../shell/config"
 import "visual.mjs" as Visual
 
 ShellRoot {
@@ -44,7 +43,10 @@ ShellRoot {
                 console.error("resource view: resource cards are missing from the complete grid");
                 return Qt.exit(1);
             }
-            if (root.target.height > root.target.screen.height - Layout.ccPad) {
+            // qs loads the probe from its own root, where a relative import of
+            // the shell's config does not resolve: read Layout through the URL.
+            const layout = Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_CC_URL") + '/../../config"; QtObject { property real pad: Layout.ccPad }', root);
+            if (root.target.height > root.target.screen.height - layout.pad) {
                 console.error("resource view: panel exceeds monitor safe height");
                 return Qt.exit(1);
             }
