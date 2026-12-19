@@ -327,3 +327,43 @@ test("make qml-test runs its probes through the wrapper", () => {
   const first = result.stdout.split("\n").find((line) => line.trim() !== "");
   assert.match(first, /^scripts\/isolate-probes\.sh /);
 });
+
+test("the wrapper runs the command on fresh config and cache directories it removes afterwards", () => {
+  const real = session();
+  try {
+    const config = join(real.root, "config");
+    const cache = join(real.root, "cache");
+    mkdirSync(join(config, "matugen"), { recursive: true });
+    writeFileSync(join(config, "matugen", "colors.json"), "palette");
+    mkdirSync(join(cache, "quickshell"), { recursive: true });
+    writeFileSync(join(cache, "quickshell", "frame.png"), "frame");
+    const result = isolated(
+      real,
+      'test -d "$XDG_CONFIG_HOME" && test -d "$XDG_CACHE_HOME" && ' +
+        'test ! -e "$XDG_CONFIG_HOME/matugen/colors.json" && ' +
+        'echo changed >"$XDG_CONFIG_HOME/colors.json" && ' +
+        'echo changed >"$XDG_CACHE_HOME/frame.png" && ' +
+        'echo "$XDG_CONFIG_HOME|$XDG_CACHE_HOME"',
+      { XDG_CONFIG_HOME: config, XDG_CACHE_HOME: cache },
+    );
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const [fresh, freshCache] = result.stdout.trim().split("|");
+    assert.notEqual(fresh, config);
+    assert.notEqual(freshCache, cache);
+    assert.notEqual(fresh, freshCache);
+    assert.deepEqual([existsSync(fresh), existsSync(freshCache)], [
+      false,
+      false,
+    ]);
+    assert.equal(
+      readFileSync(join(config, "matugen", "colors.json"), "utf8"),
+      "palette",
+    );
+    assert.equal(
+      readFileSync(join(cache, "quickshell", "frame.png"), "utf8"),
+      "frame",
+    );
+  } finally {
+    rmSync(real.root, { recursive: true, force: true });
+  }
+});
