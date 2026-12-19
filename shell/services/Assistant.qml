@@ -25,7 +25,8 @@ Singleton {
     property var list: AssistantList.initialList()
     property var pending: null
     property int nextId: 1
-    readonly property bool canAsk: socket.connected && (view.status === "idle" || view.status === "done")
+    // After a question refused as too long, a shorter one can be asked at once.
+    readonly property bool canAsk: socket.connected && (view.status === "idle" || view.status === "done" || view.status === "too_long")
 
     // A slash command typed as the whole question runs instead of being asked.
     function ask(text: string): void {

@@ -1,4 +1,4 @@
-// Replays the npu-assistant service's contract examples (protocol v6).
+// Replays the npu-assistant service's contract examples (protocol v7).
 // The fixtures are copies of npu-assistant's tests/contract/*.json: when the
 // service bumps PROTOCOL_VERSION, copy them again and update the expectations.
 import { test } from "node:test";
@@ -34,6 +34,7 @@ const EXPECTED_STATUS = {
   "error.json": "starting",
   "error-protocol-mismatch.json": "mismatch",
   "error-reloading.json": "reloading",
+  "error-too-long.json": "too_long",
   "hello.json": "idle",
   "history.json": "idle",
   "list_conversations.json": "idle",
@@ -54,7 +55,7 @@ test("every contract example has an expected status", () => {
 
 test("each contract example reduces to its expected status", () => {
   const names = Object.keys(EXPECTED_STATUS);
-  assert.equal(names.length, 18);
+  assert.equal(names.length, 19);
   for (const name of names) {
     const event = JSON.parse(readFileSync(new URL(name, DIR), "utf8"));
     assert.equal(
@@ -70,7 +71,7 @@ function example(name) {
 }
 
 test("the client speaks the protocol version of the contract examples", () => {
-  assert.equal(PROTOCOL_VERSION, 6);
+  assert.equal(PROTOCOL_VERSION, 7);
   assert.equal(example("hello.json").protocol_version, PROTOCOL_VERSION);
 });
 
