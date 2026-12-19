@@ -156,3 +156,16 @@ test("a cancelled question and its partial answer leave the screen, which is rea
     earlier,
   );
 });
+
+test("a cancelled answer also applies a new conversation asked for meanwhile", () => {
+  let turn = initialTurn();
+  for (
+    const event of [
+      { type: "asked", id: "q1", text: "¿qué es un rebase?" },
+      { type: "new_requested" },
+      { type: "cancelled", id: "q1" },
+    ]
+  ) turn = reduceTurn(turn, event);
+  assert.equal(turn.clear, true);
+  assert.equal(cancelMessage(turn), null);
+});
