@@ -32,3 +32,6 @@ Risk: item 5 (the test harness every make check runs: loosening the check can hi
 
 - L1 request: /flow:story 77
 - L2 2026-12-19: owner approved the story as written, assumptions included.
+- L3 2026-12-19: /flow:pair 77: owner approved the test list (1 independent of live readings: red with the battery forced to the fixture's 45%, fix scoping the search to the compact summary; 2 mutants: an NPU label and an NPU value in the summary, CPU missing from it), including the change to the existing probe.
+- L4 2026-12-19: test 1 red (throwaway copy of main's probe setting Battery.percentage = 45 before the check): "NPU detail leaked into summary: 45%". 00b11b7: the probe sets the battery to 45% itself, so the collision is exercised on every run, and searches the NPU details, CPU and RAM only inside `cc-resource-summary`. Green: 0 of 10 runs failed. A setup-failure message added in the same step was dropped before the commit as unrequested.
+- L5 2026-12-19: test 2 mutants (each restored): the summary title reads "NPU utilization" → "NPU detail leaked into summary: NPU utilization"; an NPU row in the summary → "NPU detail leaked into summary: 45%"; the CPU row removed → "summary missing CPU".
