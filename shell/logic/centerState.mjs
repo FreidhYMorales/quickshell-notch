@@ -347,6 +347,17 @@ const handlers = {
   LauncherQuery(state, { text }) {
     const { keyboard } = state.global;
     if (keyboard?.kind !== "launcher") return unchanged(state);
+    // A leading ? asks the assistant instead of searching apps.
+    if (keyboard.sub === null && text.startsWith("?")) {
+      return setGlobal(state, {
+        keyboard: merge(keyboard, {
+          sub: "assistant",
+          seed: text.slice(1),
+          query: "",
+          index: 0,
+        }),
+      });
+    }
     return setGlobal(state, {
       keyboard: merge(keyboard, { query: text, index: 0 }),
     });
