@@ -12,7 +12,7 @@ ShellRoot { id: root; property var target: null
                 resourceStats: ({ cpu: 37, ram: 62, diskActivity: ({ device: "nvme0n1p2", readBytesPerSecond: 2560, writeBytesPerSecond: 2048 }), diskActivityStatus: "available" }) });
         }
     }
-    TestCase { name: "ControlCenterDiskActivity"; when: root.target !== null
+    ProbeTestCase { name: "ControlCenterDiskActivity"; when: root.target !== null
         function test_rates_and_missing_state_are_visible() {
             root.target.showResources();
             for (const text of ["Read rate", "2.5 KiB/s", "Write rate", "2.0 KiB/s"])

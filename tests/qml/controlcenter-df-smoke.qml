@@ -12,7 +12,7 @@ ShellRoot {
             target = c.createObject(null, { screen: Quickshell.screens[0], open: true });
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterDfSmoke"; when: target !== null
         function test_smoke_does_not_poll() {
             wait(1600);

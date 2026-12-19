@@ -26,7 +26,7 @@ ShellRoot {
         }
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterKeyboard"
         when: root.target !== null
 

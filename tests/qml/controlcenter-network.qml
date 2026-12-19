@@ -11,7 +11,7 @@ ShellRoot { id: root; property var target: null
             root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, view: "resources", resourceStats: ({ networkActivity: null, networkActivityStatus: "measuring" }) });
         }
     }
-    TestCase { name: "ControlCenterNetwork"; when: root.target !== null
+    ProbeTestCase { name: "ControlCenterNetwork"; when: root.target !== null
         function test_network_rates_and_unavailable_states_are_visible() {
             let label = Visual.findText(root.target.content, "Receive rate");
             if (!label || label.parent.children[1].text !== "Measuring…") { console.error("resource view: receive rate is missing"); return Qt.exit(1); }

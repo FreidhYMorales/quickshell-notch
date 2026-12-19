@@ -12,7 +12,7 @@ ShellRoot {
             root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true });
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterResource"
         when: root.target !== null
         function test_resource_entry_opens_visible_view() {

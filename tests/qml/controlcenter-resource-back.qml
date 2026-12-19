@@ -11,7 +11,7 @@ ShellRoot { id: root; property var target: null
             root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, view: "resources", resourceStats: ({ cpu: 37, ram: 62 }) });
         }
     }
-    TestCase { name: "ControlCenterResourceBack"; when: root.target !== null
+    ProbeTestCase { name: "ControlCenterResourceBack"; when: root.target !== null
         function test_back_returns_to_control_center_root() {
             const back = Visual.findNamed(root.target.content, "cc-resource-back");
             if (!back) { console.error("resource view: back control is missing"); return Qt.exit(1); }

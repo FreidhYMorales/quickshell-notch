@@ -22,7 +22,7 @@ ShellRoot {
         }
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterNpuCurrentFrequency"
         when: root.target !== null
 

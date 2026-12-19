@@ -41,7 +41,7 @@ ShellRoot {
         cpuFixture.setText(`cpu ${cpuTicks} 0 0 100 0 0 0 0 0 0\n`);
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterResourcePollingLifecycle"
         when: root.target !== null
 

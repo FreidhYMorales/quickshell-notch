@@ -11,7 +11,7 @@ ShellRoot { id: root; property var target: null
             root.target = c.createObject(null, { screen: Quickshell.screens[0], open: false });
         }
     }
-    TestCase { name: "ControlCenterDfGating"; when: root.target !== null
+    ProbeTestCase { name: "ControlCenterDfGating"; when: root.target !== null
         function test_df_runs_only_while_open() {
             wait(300);
             root.target.open = true;

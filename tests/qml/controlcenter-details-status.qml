@@ -11,7 +11,7 @@ ShellRoot { id: root; property var target: null
             root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, view: "resources", resourceStats: ({ cpu: 37, ram: 50, logicalCpuCount: null, logicalCpuCountStatus: "unavailable", loadAverage: null, loadAverageStatus: "measuring", memoryDetails: null, memoryDetailsStatus: "unavailable" }) });
         }
     }
-    TestCase { name: "ControlCenterDetailsStatus"; when: root.target !== null
+    ProbeTestCase { name: "ControlCenterDetailsStatus"; when: root.target !== null
         function test_missing_details_show_status_not_zero() {
             for (const text of ["Logical CPUs", "Unavailable", "Load avg 1/5/15 min", "Measuring…", "Memory used / total", "Available memory", "Swap used / total"])
                 if (!Visual.findText(root.target.content, text)) { console.error("resource details: visible text is missing", text); return Qt.exit(1); }

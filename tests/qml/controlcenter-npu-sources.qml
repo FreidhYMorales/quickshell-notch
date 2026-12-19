@@ -25,7 +25,7 @@ ShellRoot {
         }
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterNpuSources"
         when: root.target !== null
 
