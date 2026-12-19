@@ -34,3 +34,4 @@ Risk: item 5 (the probe harness every make check runs; a wrong guard can hide or
 ## Log
 
 - L1 request: "si revisa la 66 a 69 y luego vamos con la 63"
+- L2 2026-12-19: owner approved the story as written, the cache assumption included.
