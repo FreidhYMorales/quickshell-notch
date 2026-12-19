@@ -11,7 +11,7 @@ ShellRoot { id: root; property var target: null
             root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, keyboardMode: true, view: "resources", resourceStats: ({ cpu: 37, ram: 62 }) });
         }
     }
-    TestCase { name: "ControlCenterResourceEscape"; when: root.target !== null
+    ProbeTestCase { name: "ControlCenterResourceEscape"; when: root.target !== null
         function test_escape_returns_to_control_center_root() {
             if (!root.target.wantsKeyboard) { console.error("resource view: keyboard focus is not enabled"); return Qt.exit(1); }
             // A collapse keeps the view for the slide-out; the closed panel

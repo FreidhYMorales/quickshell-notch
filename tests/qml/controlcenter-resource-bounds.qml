@@ -20,7 +20,7 @@ ShellRoot {
             });
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterResourceBounds"
         when: root.target !== null
         function test_viewport_fits_its_cards_up_to_the_safe_height() {

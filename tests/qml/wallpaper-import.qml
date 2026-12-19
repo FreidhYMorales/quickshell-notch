@@ -5,7 +5,7 @@ import Quickshell
 ShellRoot {
     id: root
     property var services: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_SERVICES_URL") + '" as Services; QtObject { property var wallpapers: Services.Wallpapers }', root)
-    TestCase {
+    ProbeTestCase {
         name: "WallpaperImport"
         when: true
         function test_import() {

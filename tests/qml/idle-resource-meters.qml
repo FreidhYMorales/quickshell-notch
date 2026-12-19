@@ -14,7 +14,7 @@ ShellRoot {
         }
         return null;
     }
-    TestCase {
+    ProbeTestCase {
         name: "IdleResourceMeters"
         when: true
         function test_idle_row_keeps_only_date_and_time() {

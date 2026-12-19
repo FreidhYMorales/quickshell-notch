@@ -10,7 +10,7 @@ ShellRoot {
 
     property var target: null
 
-    TestCase {
+    ProbeTestCase {
         name: "PowerCcInstant"
         when: true
 

@@ -21,7 +21,7 @@ ShellRoot {
         return count;
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "CalendarMonth"
         when: true
 
