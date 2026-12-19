@@ -36,3 +36,4 @@ Risk: item 5 (the test harness every make check runs; a wrong guard can hide or 
 ## Log
 
 - L1 request: /flow:story 65
+- L2 2026-12-19: owner approved the story as written, assumptions included (criterion 3 kept).
