@@ -39,16 +39,28 @@ Singleton {
         }
         if (!root.canAsk || text.trim() === "")
             return;
+        const id = "q" + root.nextId;
         root.apply({
             type: "asked",
+            id: id,
             text: text.trim()
         });
         root.send({
             type: "request",
-            id: "q" + root.nextId,
+            id: id,
             text: text.trim()
         });
         root.nextId += 1;
+    }
+
+    // Esc mid-answer: cancel the question in flight; the service answers
+    // "cancelled", which drops it from the screen. False when none is in flight.
+    function cancel(): bool {
+        const message = AssistantConversation.cancelMessage(root.turn);
+        if (message === null || !socket.connected)
+            return false;
+        root.send(message);
+        return true;
     }
 
     // Ctrl+N or "/new": later questions go to a new conversation. The service

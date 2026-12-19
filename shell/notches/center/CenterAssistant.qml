@@ -121,6 +121,8 @@ Item {
                 Keys.onEscapePressed: {
                     if (Assistant.pending !== null)
                         Assistant.cancelConfirm();
+                    else if (Assistant.cancel())
+                        return;
                     else if (root.listing)
                         root.showList(false);
                     else
