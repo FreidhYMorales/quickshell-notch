@@ -8,7 +8,7 @@ import "../../logic/assistantConfirm.mjs" as AssistantConfirm
 
 // Assistant sub-view of the launcher: a question field over the conversation
 // (earlier messages and the answer the npu-assistant service streams), and one
-// status line (starting, service down,
+// status line (starting, reloading after a hung npu, service down,
 // update needed, or the device and time to the first token). Tab swaps the
 // conversation for the conversation list: typing filters it, arrows select,
 // Enter resumes, Esc or Tab goes back to the chat.
@@ -40,6 +40,8 @@ Item {
         switch (view.status) {
         case "starting":
             return Strings.assistantStarting;
+        case "reloading":
+            return Strings.assistantReloading;
         case "down":
             return Strings.assistantDown;
         case "mismatch":
