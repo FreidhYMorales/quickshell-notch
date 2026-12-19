@@ -30,34 +30,65 @@ ShellRoot {
         name: "ControlCenterKeyboard"
         when: root.target !== null
 
+        // Polls `condition` until it holds or `ms` pass; under load events
+        // arrive late, so checks wait for them instead of a fixed moment.
+        function waitFor(condition, ms) {
+            for (let waited = 0; waited < ms; waited += 20) {
+                if (condition())
+                    return true;
+                wait(20);
+            }
+            return condition();
+        }
+        function fail(message) {
+            console.error("controlcenter keyboard: " + message);
+            Qt.exit(1);
+        }
+        // A QtTest failure (a key sent with no focused window) aborts the
+        // test function and quickshell then exits 0: report it instead.
         function test_navigation_and_activation() {
+            try {
+                navigate();
+            } catch (e) {
+                fail("QtTest aborted: " + e);
+            }
+        }
+        function navigate() {
             const scope = Visual.findNamed(root.target.content, "cc-keyboard-scope");
-            scope.focusFirst();
-            wait(100);
             const lock = Visual.findNamed(root.target.content, "cc-power-lock");
             const suspend = Visual.findNamed(root.target.content, "cc-power-suspend");
             const caffeine = Visual.findNamed(root.target.content, "cc-control-tile-󰅶");
-            tryVerify(() => lock.activeFocus, 1000);
-            verify(lock.activeFocus, "the selected action can receive keyboard focus");
-            verify(lock.scale > 1, "keyboard focus grows the selected control");
+            if (!scope || !lock || !suspend || !caffeine)
+                return fail("the keyboard scope, Lock, Suspend or the caffeine tile is missing");
+            scope.focusFirst();
+            // The window gets keyboard focus from the compositor some time
+            // after it maps: a key sent before that is lost.
+            if (!waitFor(() => lock.Window.active && lock.activeFocus, 5000))
+                return fail("the surface never got the keyboard focus on Lock");
+            if (!waitFor(() => lock.scale > 1, 3000))
+                return fail("keyboard focus did not grow the selected control");
 
             keyClick(Qt.Key_Tab);
-            tryVerify(() => suspend && suspend.activeFocus, 1000);
+            if (!waitFor(() => suspend.activeFocus, 3000))
+                return fail("Tab did not move the focus from Lock to Suspend");
             keyClick(Qt.Key_Tab, Qt.ShiftModifier);
-            tryVerify(() => lock.activeFocus, 1000);
+            if (!waitFor(() => lock.activeFocus, 3000))
+                return fail("Shift+Tab did not bring the focus back to Lock");
 
-            verify(caffeine, "caffeine tile is present");
             caffeine.forceActiveFocus();
             keyClick(Qt.Key_Space);
-            tryVerify(() => root.services.caffeine.enabled, 1000);
+            if (!waitFor(() => root.services.caffeine.enabled, 3000))
+                return fail("Space on the caffeine tile did not turn caffeine on");
 
             root.target.view = "notifications";
             scope.focusFirst();
             keyClick(Qt.Key_Escape);
-            tryVerify(() => root.target.view === "root" && root.target.open, 1000);
+            if (!waitFor(() => root.target.view === "root" && root.target.open, 3000))
+                return fail("Escape in a subpage did not go back to the root view");
 
             keyClick(Qt.Key_Escape);
-            tryVerify(() => !root.target.open, 1000);
+            if (!waitFor(() => !root.target.open, 3000))
+                return fail("Escape in the root view did not close the control center");
             console.log("controlcenter keyboard: Tab focus, Space activation and Escape close");
             Qt.exit(0);
         }
