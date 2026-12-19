@@ -347,6 +347,18 @@ const handlers = {
   LauncherQuery(state, { text }) {
     const { keyboard } = state.global;
     if (keyboard?.kind !== "launcher") return unchanged(state);
+    // A leading ? or ¿ asks the assistant instead of searching apps; ¿ starts the question.
+    if (keyboard.sub === null && /^[?¿]/.test(text)) {
+      return setGlobal(state, {
+        keyboard: merge(keyboard, {
+          sub: "assistant",
+          seed: text.startsWith("?") ? text.slice(1) : text,
+          fromSearch: true,
+          query: "",
+          index: 0,
+        }),
+      });
+    }
     return setGlobal(state, {
       keyboard: merge(keyboard, { query: text, index: 0 }),
     });
@@ -404,6 +416,24 @@ const handlers = {
       state: setGlobal(state, { keyboard: null }).state,
       effects: [{ type: "power.run", action: chosen }],
     };
+  },
+  // Entered from the search with ? or ¿, back goes to an empty search;
+  // opened with SUPER+I, back closes the launcher.
+  AssistantBack(state) {
+    const { keyboard } = state.global;
+    if (keyboard?.kind !== "launcher" || keyboard.sub !== "assistant") {
+      return unchanged(state);
+    }
+    if (!keyboard.fromSearch) return setGlobal(state, { keyboard: null });
+    return setGlobal(state, {
+      keyboard: merge(keyboard, {
+        sub: null,
+        query: "",
+        index: 0,
+        seed: "",
+        fromSearch: false,
+      }),
+    });
   },
   Close(state, { monitor }) {
     return state.global.keyboard?.owner === monitor

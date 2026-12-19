@@ -1015,3 +1015,62 @@ test("a pinned notch keeps the calendar until it is unpinned and left", () => {
   const closed = run(pinned, { type: "ExpandedToggle", monitor: "A" });
   assert.deepEqual(closed.monitors.A, plainIdle);
 });
+
+test("a leading ? opens the assistant with an empty question; a later ? or one after > stays a search", () => {
+  const entered = play([
+    { type: "LauncherToggle", monitor: "A" },
+    { type: "LauncherQuery", text: "?" },
+  ]).state.global.keyboard;
+  assert.equal(entered.sub, "assistant");
+  assert.equal(entered.seed, "");
+  assert.equal(entered.query, "");
+
+  const pasted = play([
+    { type: "LauncherToggle", monitor: "A" },
+    { type: "LauncherQuery", text: "?qué es git" },
+  ]).state.global.keyboard;
+  assert.equal(pasted.sub, "assistant");
+  assert.equal(pasted.seed, "qué es git");
+
+  for (const text of ["fi?", ">?"]) {
+    const search = play([
+      { type: "LauncherToggle", monitor: "A" },
+      { type: "LauncherQuery", text },
+    ]).state.global.keyboard;
+    assert.equal(search.sub, null, text);
+    assert.equal(search.query, text);
+  }
+});
+
+test("a leading ¿ opens the assistant with the question starting with ¿", () => {
+  for (const [text, seed] of [["¿", "¿"], ["¿qué es git", "¿qué es git"]]) {
+    const keyboard = play([
+      { type: "LauncherToggle", monitor: "A" },
+      { type: "LauncherQuery", text },
+    ]).state.global.keyboard;
+    assert.equal(keyboard.sub, "assistant", text);
+    assert.equal(keyboard.seed, seed, text);
+    assert.equal(keyboard.query, "", text);
+  }
+});
+
+test("back from an assistant entered with ? or ¿ returns to an empty search", () => {
+  for (const text of ["?", "¿qué es git"]) {
+    const keyboard = play([
+      { type: "LauncherToggle", monitor: "A" },
+      { type: "LauncherQuery", text },
+      { type: "AssistantBack", monitor: "A" },
+    ]).state.global.keyboard;
+    assert.equal(keyboard?.kind, "launcher", text);
+    assert.equal(keyboard.sub, null, text);
+    assert.equal(keyboard.query, "", text);
+  }
+});
+
+test("back from an assistant opened with SUPER+I closes the launcher", () => {
+  const { state } = play([
+    { type: "LauncherToggle", monitor: "A", sub: "assistant" },
+    { type: "AssistantBack", monitor: "A" },
+  ]);
+  assert.equal(state.global.keyboard, null);
+});

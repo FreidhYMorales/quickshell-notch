@@ -187,17 +187,18 @@ Item {
         })
     }
 
-    // Opened with `launcher assistant`; Esc closes the launcher.
+    // Opened with `launcher assistant` (Esc closes the launcher) or with a
+    // leading ? or ¿ in the search (Esc goes back to the search).
     CenterAssistant {
         id: assistantView
         visible: root.assistantMode
         screen: root.screen
+        seed: root.view.seed ?? ""
         x: Layout.earRadius + Layout.launcherPad
         y: Layout.launcherPad
         width: parent.width - 2 * (Layout.earRadius + Layout.launcherPad)
         onBack: root.send({
-            type: "Close",
-            monitor: root.screen.name
+            type: "AssistantBack"
         })
     }
 
