@@ -37,3 +37,8 @@ Risk: item 5 (the test harness every make check runs; a wrong guard can hide or 
 
 - L1 request: /flow:story 65
 - L2 2026-12-19: owner approved the story as written, assumptions included (criterion 3 kept).
+- L3 2026-12-19: test list approved: (1) ProbeTestCase turns an abort into a failure (integration), (2) a static guard lists every QtTest probe without ProbeTestCase (unit), green by converting family by family (the large mechanical commits approved with the list), (3) make check green with all converted. Design approved: a shared ProbeTestCase whose cleanupTestCase exits 1 when qtest_results.failCount > 0 (internal QtTest property; test 1 catches a change).
+- L4 test 1: red 2cd7fe8 ("ProbeTestCase is not a type"), green e66041e (2 pass, twice).
+- L5 test 2: red cf1d821 (181 probes use a plain TestCase). Conversions: 9f66179 control center, 4813fe7 polkit, f05062d recording, 6f07c27 tray, 6daffc4 theme, 205e994 launcher, d3e34f4 the rest (including controlcenter-resource-bounds/escape, whose first conversion a diagnostic checkout had undone). Guard green at d3e34f4.
+- L6 false greens revealed and fixed as probe faults: 69fcaf6 controlcenter-resource-bounds (relative config import never resolved, its safe-height check never ran; 3/3), 6971b28 controlcenter-resource-escape (Escape sent before keyboard focus, always aborted; now waits, 8/8), 4717da4 polkit-layout (relative import, and it mapped against the surface's child list, so its last three checks never ran; measured against center-notch-shape, 3/3, a forced top-padding mutant fails with its message).
+- L7 make check at d3e34f4: exit 0, "smoke: config loaded".
