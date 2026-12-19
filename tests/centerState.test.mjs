@@ -1053,3 +1053,16 @@ test("a leading ¿ opens the assistant with the question starting with ¿", () =
     assert.equal(keyboard.query, "", text);
   }
 });
+
+test("back from an assistant entered with ? or ¿ returns to an empty search", () => {
+  for (const text of ["?", "¿qué es git"]) {
+    const keyboard = play([
+      { type: "LauncherToggle", monitor: "A" },
+      { type: "LauncherQuery", text },
+      { type: "AssistantBack", monitor: "A" },
+    ]).state.global.keyboard;
+    assert.equal(keyboard?.kind, "launcher", text);
+    assert.equal(keyboard.sub, null, text);
+    assert.equal(keyboard.query, "", text);
+  }
+});
