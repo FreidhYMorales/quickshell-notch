@@ -79,7 +79,7 @@
 67. [~] As a user, I want the assistant mode to show my last conversation after a restart and start a new one with Ctrl+N or "/new" so that I can pick up where I left off (cross-repo: npu-assistant story 22, protocol v2). Requires: #66
 68. [~] As a user, I want a conversation list in the assistant mode, opened with Tab, filtered by typing and resumed with Enter so that I can find and continue an earlier conversation (cross-repo: npu-assistant story 23, protocol v3). Requires: #67
 69. [~] As a user, I want to delete a conversation with Del and clear everything with "/clear", each after a confirmation, so that I control what the assistant keeps (cross-repo: npu-assistant story 24, protocol v4). Requires: #68
-76. [ ] As a developer, I want the control center keyboard probe (tests/qml/controlcenter-keyboard.mjs) to pass again so that `make check` is green; it fails on main (22d4149) since at least 2026-12-19, expecting "Tab focus, Space activation and Escape close".
+76. [~] As a developer, I want the control center keyboard probe (tests/qml/controlcenter-keyboard.mjs) to pass again so that `make check` is green; it fails on main (22d4149) since at least 2026-12-19, expecting "Tab focus, Space activation and Escape close".
 
 ## Wallpaper work status
 
