@@ -33,7 +33,7 @@ ShellRoot {
         return null;
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "PolkitRetry"
         when: true
 

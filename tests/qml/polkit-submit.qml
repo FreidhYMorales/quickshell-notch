@@ -15,7 +15,7 @@ ShellRoot {
         }
         return null;
     }
-    TestCase {
+    ProbeTestCase {
         name: "PolkitSubmit"
         when: true
         function test_submit() {
