@@ -31,3 +31,4 @@ Risk: item 5 (the test harness every make check runs: loosening the check can hi
 ## Log
 
 - L1 request: /flow:story 77
+- L2 2026-12-19: owner approved the story as written, assumptions included.
