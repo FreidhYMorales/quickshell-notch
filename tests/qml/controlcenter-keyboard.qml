@@ -57,9 +57,10 @@ ShellRoot {
             const scope = Visual.findNamed(root.target.content, "cc-keyboard-scope");
             const lock = Visual.findNamed(root.target.content, "cc-power-lock");
             const suspend = Visual.findNamed(root.target.content, "cc-power-suspend");
+            const logout = Visual.findNamed(root.target.content, "cc-power-logout");
             const caffeine = Visual.findNamed(root.target.content, "cc-control-tile-󰅶");
-            if (!scope || !lock || !suspend || !caffeine)
-                return fail("the keyboard scope, Lock, Suspend or the caffeine tile is missing");
+            if (!scope || !lock || !suspend || !logout || !caffeine)
+                return fail("the keyboard scope, Lock, Suspend, Log out or the caffeine tile is missing");
             scope.focusFirst();
             // The window gets keyboard focus from the compositor some time
             // after it maps: a key sent before that is lost.
@@ -71,9 +72,14 @@ ShellRoot {
             keyClick(Qt.Key_Tab);
             if (!waitFor(() => suspend.activeFocus, 3000))
                 return fail("Tab did not move the focus from Lock to Suspend");
+            keyClick(Qt.Key_Tab);
+            if (!waitFor(() => logout.activeFocus, 3000))
+                return fail("Tab did not move the focus from Suspend to Log out");
+            // Back to Suspend, not to the first control: the panel's own
+            // refocus lands on Lock, so it cannot pass for Shift+Tab.
             keyClick(Qt.Key_Tab, Qt.ShiftModifier);
-            if (!waitFor(() => lock.activeFocus, 3000))
-                return fail("Shift+Tab did not bring the focus back to Lock");
+            if (!waitFor(() => suspend.activeFocus, 3000))
+                return fail("Shift+Tab did not bring the focus back to Suspend");
 
             caffeine.forceActiveFocus();
             keyClick(Qt.Key_Space);
