@@ -1066,3 +1066,11 @@ test("back from an assistant entered with ? or ¿ returns to an empty search", (
     assert.equal(keyboard.query, "", text);
   }
 });
+
+test("back from an assistant opened with SUPER+I closes the launcher", () => {
+  const { state } = play([
+    { type: "LauncherToggle", monitor: "A", sub: "assistant" },
+    { type: "AssistantBack", monitor: "A" },
+  ]);
+  assert.equal(state.global.keyboard, null);
+});
