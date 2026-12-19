@@ -95,6 +95,8 @@ qml-probes:
 	node --test --test-concurrency=1 tests/qml/polkit-*.mjs
 	# Serial: each launcher probe takes the exclusive keyboard.
 	node --test --test-concurrency=1 tests/qml/launcher-*.mjs
+	# Serial: each assistant probe opens the launcher too.
+	node --test --test-concurrency=1 tests/qml/assistant-*.mjs
 	# Serial: the keybinds service probe stubs `hyprctl` on PATH.
 	node --test --test-concurrency=1 tests/qml/keybinds-*.mjs
 	# Serial: the launcher-driven theme probes press keys too.
