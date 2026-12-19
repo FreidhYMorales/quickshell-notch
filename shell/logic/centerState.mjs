@@ -416,6 +416,21 @@ const handlers = {
       effects: [{ type: "power.run", action: chosen }],
     };
   },
+  // Back from the assistant goes to an empty search.
+  AssistantBack(state) {
+    const { keyboard } = state.global;
+    if (keyboard?.kind !== "launcher" || keyboard.sub !== "assistant") {
+      return unchanged(state);
+    }
+    return setGlobal(state, {
+      keyboard: merge(keyboard, {
+        sub: null,
+        query: "",
+        index: 0,
+        seed: "",
+      }),
+    });
+  },
   Close(state, { monitor }) {
     return state.global.keyboard?.owner === monitor
       ? setGlobal(state, { keyboard: null })
