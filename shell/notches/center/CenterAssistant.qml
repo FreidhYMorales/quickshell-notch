@@ -182,6 +182,10 @@ Item {
                 width: content.width
                 text: modelData.text
                 wrapMode: Text.Wrap
+                // A long pasted question would make the notch taller than the screen
+                // (and crash the shell's drawing): questions show a few lines and "…".
+                maximumLineCount: modelData.role === "user" ? Limits.assistantQuestionLines : undefined
+                elide: modelData.role === "user" ? Text.ElideRight : Text.ElideNone
                 color: modelData.role === "user" ? root.scheme.muted : root.scheme.onSurface
                 font.family: Fonts.family
                 font.pixelSize: Fonts.launcherItem

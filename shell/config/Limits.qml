@@ -38,4 +38,6 @@ Singleton {
     readonly property int recordingReservationAttempts: 10
     // Assistant mode: the last messages of the conversation shown above the field.
     readonly property int assistantVisibleMessages: 6
+    // Lines a question shows in the conversation; a longer one ends in "…".
+    readonly property int assistantQuestionLines: 3
 }
