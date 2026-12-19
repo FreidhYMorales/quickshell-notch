@@ -80,7 +80,7 @@
 68. [~] As a user, I want a conversation list in the assistant mode, opened with Tab, filtered by typing and resumed with Enter so that I can find and continue an earlier conversation (cross-repo: npu-assistant story 23, protocol v3). Requires: #67
 69. [~] As a user, I want to delete a conversation with Del and clear everything with "/clear", each after a confirmation, so that I control what the assistant keeps (cross-repo: npu-assistant story 24, protocol v4). Requires: #68
 76. [x] 9f03689 As a developer, I want the control center keyboard probe (tests/qml/controlcenter-keyboard.mjs) to pass again so that `make check` is green; it fails on main (22d4149) since at least 2026-12-19, expecting "Tab focus, Space activation and Escape close".
-77. [~] As a developer, I want the control center NPU summary probe (tests/qml/controlcenter-npu-summary.mjs) to pass again so that `make check` is green; it fails every run on main (dd95a99) with "NPU detail leaked into summary: 45%", hidden until #76 since `make check` stopped earlier.
+77. [x] 2a4ab98 As a developer, I want the control center NPU summary probe (tests/qml/controlcenter-npu-summary.mjs) to pass again so that `make check` is green; it fails every run on main (dd95a99) with "NPU detail leaked into summary: 45%", hidden until #76 since `make check` stopped earlier.
 
 ## Wallpaper work status
 
