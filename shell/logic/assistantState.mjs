@@ -1,9 +1,9 @@
 // Assistant mode: reduces the npu-assistant service's socket messages
-// (protocol v4, see the service's tests/contract) to what the mode shows.
+// (protocol v5, see the service's tests/contract) to what the mode shows.
 // Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
 
 // The npu-assistant protocol version this client speaks.
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 export function initialView() {
   return { status: "idle", answer: "", device: "", firstToken: "" };
@@ -30,6 +30,8 @@ export function reduce(view, event) {
     return withChanges(view, { status: ERROR_STATUS[event.code] });
   }
   if (event.type === "state") return withChanges(view, { status: event.state });
+  // A cancelled question leaves nothing shown; the next one can be asked.
+  if (event.type === "cancelled") return initialView();
   // A new conversation clears the answer; starting, down or mismatch stay shown.
   if (event.type === "new_conversation") {
     const status = view.status === "done" ? "idle" : view.status;

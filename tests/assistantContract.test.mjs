@@ -1,4 +1,4 @@
-// Replays the npu-assistant service's contract examples (protocol v4).
+// Replays the npu-assistant service's contract examples (protocol v5).
 // The fixtures are copies of npu-assistant's tests/contract/*.json: when the
 // service bumps PROTOCOL_VERSION, copy them again and update the expectations.
 import { test } from "node:test";
@@ -9,7 +9,12 @@ import {
   PROTOCOL_VERSION,
   reduce,
 } from "../shell/logic/assistantState.mjs";
-import { reduceConversation } from "../shell/logic/assistantConversation.mjs";
+import {
+  cancelMessage,
+  initialTurn,
+  reduceConversation,
+  reduceTurn,
+} from "../shell/logic/assistantConversation.mjs";
 import { confirmMessage } from "../shell/logic/assistantConfirm.mjs";
 import {
   initialList,
@@ -20,6 +25,8 @@ import {
 const DIR = new URL("./fixtures/assistant-contract/", import.meta.url);
 
 const EXPECTED_STATUS = {
+  "cancel.json": "idle",
+  "cancelled.json": "idle",
   "clear_history.json": "idle",
   "conversations.json": "idle",
   "delete_conversation.json": "idle",
@@ -45,7 +52,7 @@ test("every contract example has an expected status", () => {
 
 test("each contract example reduces to its expected status", () => {
   const names = Object.keys(EXPECTED_STATUS);
-  assert.equal(names.length, 14);
+  assert.equal(names.length, 16);
   for (const name of names) {
     const event = JSON.parse(readFileSync(new URL(name, DIR), "utf8"));
     assert.equal(
@@ -61,7 +68,7 @@ function example(name) {
 }
 
 test("the client speaks the protocol version of the contract examples", () => {
-  assert.equal(PROTOCOL_VERSION, 4);
+  assert.equal(PROTOCOL_VERSION, 5);
   assert.equal(example("hello.json").protocol_version, PROTOCOL_VERSION);
 });
 
@@ -95,4 +102,20 @@ test("a confirmed delete or clear sends what the contract examples show", () => 
     confirmMessage({ kind: "clear" }),
     example("clear_history.json"),
   );
+});
+
+test("Esc with a question in flight sends what the cancel example shows, and nothing otherwise", () => {
+  let turn = initialTurn();
+  assert.equal(cancelMessage(turn), null);
+  turn = reduceTurn(turn, { type: "asked", id: "r1", text: "¿qué es git?" });
+  assert.deepEqual(cancelMessage(turn), example("cancel.json"));
+  turn = reduceTurn(turn, { type: "token", id: "r1", text: "Un" });
+  assert.deepEqual(cancelMessage(turn), example("cancel.json"));
+  turn = reduceTurn(turn, {
+    type: "done",
+    id: "r1",
+    device: "NPU",
+    first_token_ms: 400,
+  });
+  assert.equal(cancelMessage(turn), null);
 });

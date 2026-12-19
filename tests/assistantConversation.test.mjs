@@ -1,11 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  cancelMessage,
   commandFor,
   initialTurn,
   reduceConversation,
   reduceTurn,
 } from "../shell/logic/assistantConversation.mjs";
+import { initialView, reduce } from "../shell/logic/assistantState.mjs";
 
 test("the service's history fills the conversation shown above the answer", () => {
   const messages = [
@@ -121,4 +123,50 @@ test("a new conversation asked for mid-answer also clears when the answer ends i
       end.type,
     );
   }
+});
+
+test("a cancelled question and its partial answer leave the screen, which is ready to ask again", () => {
+  const earlier = [
+    { role: "user", text: "¿qué es git?" },
+    { role: "assistant", text: "Un control de versiones." },
+  ];
+  const events = [
+    { type: "asked", id: "q2", text: "¿y una rama?" },
+    { type: "token", id: "q2", text: "Una" },
+    { type: "cancelled", id: "q2" },
+  ];
+  let messages = earlier;
+  let view = reduce(initialView(), { type: "state", state: "idle" });
+  for (const event of events) {
+    messages = reduceConversation(messages, event);
+    view = reduce(view, event);
+  }
+  assert.deepEqual(messages, earlier);
+  assert.deepEqual(view, {
+    status: "idle",
+    answer: "",
+    device: "",
+    firstToken: "",
+  });
+  // Cancelled before its first token: only the question goes.
+  assert.deepEqual(
+    reduceConversation(
+      reduceConversation(earlier, events[0]),
+      { type: "cancelled", id: "q2" },
+    ),
+    earlier,
+  );
+});
+
+test("a cancelled answer also applies a new conversation asked for meanwhile", () => {
+  let turn = initialTurn();
+  for (
+    const event of [
+      { type: "asked", id: "q1", text: "¿qué es un rebase?" },
+      { type: "new_requested" },
+      { type: "cancelled", id: "q1" },
+    ]
+  ) turn = reduceTurn(turn, event);
+  assert.equal(turn.clear, true);
+  assert.equal(cancelMessage(turn), null);
 });
