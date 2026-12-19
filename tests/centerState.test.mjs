@@ -1015,3 +1015,29 @@ test("a pinned notch keeps the calendar until it is unpinned and left", () => {
   const closed = run(pinned, { type: "ExpandedToggle", monitor: "A" });
   assert.deepEqual(closed.monitors.A, plainIdle);
 });
+
+test("a leading ? opens the assistant with an empty question; a later ? or one after > stays a search", () => {
+  const entered = play([
+    { type: "LauncherToggle", monitor: "A" },
+    { type: "LauncherQuery", text: "?" },
+  ]).state.global.keyboard;
+  assert.equal(entered.sub, "assistant");
+  assert.equal(entered.seed, "");
+  assert.equal(entered.query, "");
+
+  const pasted = play([
+    { type: "LauncherToggle", monitor: "A" },
+    { type: "LauncherQuery", text: "?qué es git" },
+  ]).state.global.keyboard;
+  assert.equal(pasted.sub, "assistant");
+  assert.equal(pasted.seed, "qué es git");
+
+  for (const text of ["fi?", ">?"]) {
+    const search = play([
+      { type: "LauncherToggle", monitor: "A" },
+      { type: "LauncherQuery", text },
+    ]).state.global.keyboard;
+    assert.equal(search.sub, null, text);
+    assert.equal(search.query, text);
+  }
+});
