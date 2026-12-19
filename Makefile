@@ -56,6 +56,7 @@ qml-test:
 qml-probes:
 	node --test tests/qml/lint-unqualified.mjs
 	node --test tests/qml/probe-testcase.mjs
+	node --test tests/qml/qttest-probe-guard.mjs
 	node --test tests/qml/sddm-timeout.mjs
 	node --test tests/qml/greetd-preview.mjs
 	node --test tests/qml/greetd-protocol.mjs
