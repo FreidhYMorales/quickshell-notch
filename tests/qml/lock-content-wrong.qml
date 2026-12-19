@@ -33,7 +33,7 @@ ShellRoot {
         }
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "LockContentWrong"
         when: window.visible
 

@@ -20,7 +20,7 @@ ShellRoot {
         return null;
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "ThemeBack"
         when: true
 

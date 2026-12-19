@@ -11,7 +11,7 @@ ShellRoot { id: root; property var target: null
             root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, resourceStats: ({ cpu: 37, ram: 62, rootFilesystem: null, rootFilesystemStatus: "measuring" }) });
         }
     }
-    TestCase { name: "ControlCenterDiskStatus"; when: root.target !== null
+    ProbeTestCase { name: "ControlCenterDiskStatus"; when: root.target !== null
         function test_missing_disk_capacity_states_are_visible() {
             if (!Visual.findText(root.target.content, "DISK") || !Visual.findText(root.target.content, "Measuring…")) { console.error("resource summary: measuring disk state is missing"); return Qt.exit(1); }
             root.target.resourceStats = ({ cpu: 37, ram: 62, rootFilesystem: null, rootFilesystemStatus: "unavailable" });

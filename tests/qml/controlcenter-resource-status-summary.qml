@@ -17,7 +17,7 @@ ShellRoot {
                     rootFilesystem: null, rootFilesystemStatus: "invalid" }) });
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterResourceStatusSummary"
         when: root.target !== null
         function test_summary_states_and_valid_zero() {

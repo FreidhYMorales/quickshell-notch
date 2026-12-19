@@ -22,7 +22,7 @@ ShellRoot {
             });
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterResourcePointer"
         when: root.target !== null
         function test_wheel_and_drag_reach_last_resource() {

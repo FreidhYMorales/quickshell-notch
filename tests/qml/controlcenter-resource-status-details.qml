@@ -34,7 +34,7 @@ ShellRoot {
             });
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterResourceStatusDetails"
         when: root.target !== null
         function test_detail_statuses_override_stale_values_and_preserve_siblings() {

@@ -5,7 +5,7 @@ ShellRoot {
     id: root
     property var recorder: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_SERVICES_URL") + '" as Services; QtObject { property var service: Services.Recorder }', root).service
     property var paths: []
-    TestCase {
+    ProbeTestCase {
         name: "RecordingWorkspace"; when: true
         function test_workspace() {
             if (typeof root.recorder.createWorkspace !== "function") {

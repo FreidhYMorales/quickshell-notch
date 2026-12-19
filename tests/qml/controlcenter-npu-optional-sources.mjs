@@ -12,6 +12,7 @@ test("resource view shows fixture-backed NPU maximum frequency", () => {
     qml,
     `import QtQuick
 import QtTest
+import "${new URL(".", import.meta.url).href}"
 import Quickshell
 ShellRoot {
   id: root; property var target: null
@@ -20,7 +21,7 @@ ShellRoot {
     if (c.status !== Component.Ready || !Quickshell.screens.length) { Qt.exit(2); return; }
     root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, view: "resources" });
   }}
-  TestCase { name: "NpuMaxFrequency"; when: root.target !== null
+  ProbeTestCase { name: "NpuMaxFrequency"; when: root.target !== null
     function has(items, value) { for (const item of items) if ((item.visible && item.text === value) || (item.children && has(item.children, value))) return true; return false; }
     function test_visible() {
       wait(1000);

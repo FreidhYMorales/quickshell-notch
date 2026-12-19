@@ -16,7 +16,7 @@ ShellRoot {
         }
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "SleepLock"
         when: true
 

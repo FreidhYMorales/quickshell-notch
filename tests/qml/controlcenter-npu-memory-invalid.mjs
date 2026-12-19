@@ -14,6 +14,7 @@ test("empty NPU memory source shows invalid status", () => {
     qml,
     `import QtQuick
 import QtTest
+import "${new URL(".", import.meta.url).href}"
 import Quickshell
 import "${visual}" as Visual
 ShellRoot {
@@ -23,7 +24,7 @@ ShellRoot {
     if (c.status !== Component.Ready || !Quickshell.screens.length) { Qt.exit(2); return; }
     root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, view: "resources" });
   }}
-  TestCase { name: "NpuMemoryInvalid"; when: root.target !== null
+  ProbeTestCase { name: "NpuMemoryInvalid"; when: root.target !== null
     function test_visible() {
       wait(1000);
       const row = Visual.findText(root.target.content, "NPU memory utilization");

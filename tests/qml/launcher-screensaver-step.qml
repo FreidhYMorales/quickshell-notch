@@ -12,7 +12,7 @@ ShellRoot {
     property var center: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_CENTER_URL") + '" as Center; QtObject { property var store: Center.CenterStore }', root)
     property var services: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_SERVICES_URL") + '" as Services; QtObject { property var idle: Services.Idle }', root)
 
-    TestCase {
+    ProbeTestCase {
         name: "LauncherScreensaverStep"
         when: true
 

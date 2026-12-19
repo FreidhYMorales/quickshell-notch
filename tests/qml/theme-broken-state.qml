@@ -8,7 +8,7 @@ ShellRoot {
     id: root
     property var services: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_SERVICES_URL") + '" as Services; QtObject { property var theme: Services.Theme }', root)
 
-    TestCase {
+    ProbeTestCase {
         name: "ThemeBrokenState"
         when: true
 

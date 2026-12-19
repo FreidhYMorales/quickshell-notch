@@ -17,7 +17,7 @@ ShellRoot {
         interval: 500; running: true
         onTriggered: panel = Qt.createComponent(Quickshell.env("NOTCH_TEST_SURFACE")).createObject(null, {screen: Quickshell.screens[0], open: true})
     }
-    TestCase {
+    ProbeTestCase {
         name: "RecordingEarlyStop"; when: root.panel !== null
         function test_stop() {
             wait(500);

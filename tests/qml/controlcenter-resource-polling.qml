@@ -20,7 +20,7 @@ ShellRoot {
         }
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterResourcePolling"
         when: root.target !== null
 

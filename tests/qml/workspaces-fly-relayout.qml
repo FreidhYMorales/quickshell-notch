@@ -21,7 +21,7 @@ ShellRoot {
         return null;
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "WorkspacesFlyRelayout"
         when: true
 

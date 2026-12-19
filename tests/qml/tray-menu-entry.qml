@@ -15,7 +15,7 @@ ShellRoot {
         running: true
         onTriggered: ready = true
     }
-    TestCase {
+    ProbeTestCase {
         name: "TrayMenuEntry"
         when: ready
         function test_entry() {

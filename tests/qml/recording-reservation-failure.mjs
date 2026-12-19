@@ -29,6 +29,7 @@ test("failure to reserve an output file is reported", () => {
       `
 import QtQuick
 import QtTest
+import "${new URL(".", import.meta.url).href}"
 import Quickshell
 ShellRoot {
     id: root
@@ -42,7 +43,7 @@ ShellRoot {
         return null;
     }
     Timer { running: true; interval: 500; onTriggered: root.panel = Qt.createComponent(Quickshell.env("NOTCH_TEST_SURFACE")).createObject(null, {screen: Quickshell.screens[0], open: true}) }
-    TestCase {
+    ProbeTestCase {
         name: "RecordingReservationFailure"; when: root.panel !== null
         function test_failure() {
             wait(500);

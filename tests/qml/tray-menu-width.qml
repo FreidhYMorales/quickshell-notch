@@ -6,7 +6,7 @@ import "visual.mjs" as Visual
 
 ShellRoot {
     TrayMenuSetup { id: setup }
-    TestCase {
+    ProbeTestCase {
         name: "TrayMenuWidth"
         when: setup.target !== null
         function test_width() {

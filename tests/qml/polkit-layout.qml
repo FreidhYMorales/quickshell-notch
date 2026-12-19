@@ -1,7 +1,6 @@
 import QtQuick
 import QtTest
 import Quickshell
-import "../../shell/config"
 import "visual.mjs" as Visual
 
 ShellRoot {
@@ -22,7 +21,7 @@ ShellRoot {
         return null;
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "PolkitLayout"
         when: true
 
@@ -56,7 +55,10 @@ ShellRoot {
                 console.error("polkit layout: prompt parts missing");
                 return Qt.exit(1);
             }
-            if (message.font.pixelSize !== Fonts.idleClock || input.font.pixelSize !== Fonts.idleClock || error.font.pixelSize !== Fonts.idleClock) {
+            // qs loads the probe from its own root, where a relative import of
+            // the shell's config does not resolve: read Fonts through the URL.
+            const clock = Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_CENTER_URL") + '/../../config"; QtObject { property real size: Fonts.idleClock }', root).size;
+            if (message.font.pixelSize !== clock || input.font.pixelSize !== clock || error.font.pixelSize !== clock) {
                 console.error("polkit layout: prompt text does not match the idle clock size");
                 return Qt.exit(1);
             }
@@ -64,11 +66,18 @@ ShellRoot {
                 console.error("polkit layout: input is not in a visible capsule");
                 return Qt.exit(1);
             }
-            if (message.mapToItem(root.surface.content, 0, 0).y < 12) {
+            // content is the surface's child list, not an item: measure
+            // against the notch shape.
+            const shape = Visual.findNamed(root.surface.content, "center-notch-shape");
+            if (!shape) {
+                console.error("polkit layout: notch shape missing");
+                return Qt.exit(1);
+            }
+            if (message.mapToItem(shape, 0, 0).y < 12) {
                 console.error("polkit layout: message has no top padding");
                 return Qt.exit(1);
             }
-            if (button.mapToItem(root.surface.content, 0, 0).y + button.height > root.surface.content.height) {
+            if (button.mapToItem(shape, 0, 0).y + button.height > shape.height) {
                 console.error("polkit layout: controls fall outside the notch");
                 return Qt.exit(1);
             }

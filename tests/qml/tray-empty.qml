@@ -15,7 +15,7 @@ ShellRoot {
             root.target = component.createObject(null, { screen: Quickshell.screens[0] });
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "EmptyTray"
         when: root.target !== null
         function test_hover() {

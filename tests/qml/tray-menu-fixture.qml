@@ -13,7 +13,7 @@ ShellRoot {
         onTriggered: ready = true
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "TrayMenuFixture"
         when: ready
         function test_menu_advertised() {

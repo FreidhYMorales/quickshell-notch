@@ -11,7 +11,7 @@ ShellRoot { id: root; property var target: null
             root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, view: "resources", resourceStats: ({ cpu: NaN, ram: null }) });
         }
     }
-    TestCase { name: "ControlCenterResourcePending"; when: root.target !== null
+    ProbeTestCase { name: "ControlCenterResourcePending"; when: root.target !== null
         function test_unusable_readings_show_status_not_zero() {
             for (const metric of ["CPU", "RAM"]) {
                 const label = Visual.findText(root.target.content, metric);

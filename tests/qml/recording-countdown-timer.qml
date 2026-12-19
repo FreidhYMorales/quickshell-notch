@@ -17,7 +17,7 @@ ShellRoot {
         interval: 500; running: true
         onTriggered: idle = Qt.createComponent(Quickshell.env("NOTCH_TEST_IDLE")).createObject(null, {screen: Quickshell.screens[0]})
     }
-    TestCase {
+    ProbeTestCase {
         name: "RecordingCountdownTimer"; when: root.idle !== null
         function test_timer() {
             if (typeof root.recorder.setRecording !== "function") { console.error("countdown timer: invalid setup"); return Qt.exit(2); }

@@ -20,7 +20,7 @@ ShellRoot {
             idle = Qt.createComponent(Quickshell.env("NOTCH_TEST_IDLE")).createObject(null, {screen: Quickshell.screens[0]});
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "RecordingToggle"; when: root.panel !== null && root.idle !== null
         function test_toggle() {
             wait(500);

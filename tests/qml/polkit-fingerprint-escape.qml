@@ -8,7 +8,7 @@ ShellRoot {
     property int cancels: 0
     property var center: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_CENTER_URL") + '" as Center; QtObject { property var store: Center.CenterStore }', root)
 
-    TestCase {
+    ProbeTestCase {
         name: "PolkitFingerprintEscape"
         when: true
 

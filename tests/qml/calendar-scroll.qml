@@ -9,7 +9,7 @@ ShellRoot {
     id: root
     property var center: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_CENTER_URL") + '" as Center; QtObject { property var store: Center.CenterStore }', root)
 
-    TestCase {
+    ProbeTestCase {
         name: "CalendarScroll"
         when: true
 

@@ -11,7 +11,7 @@ ShellRoot { id: root; property var target: null
             root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, resourceStats: ({ cpu: 37, ram: 62, rootFilesystem: ({ totalBytes: 10737418240, usedBytes: 3221225472, availableBytes: 7516192768, usedPercent: 30 }) }) });
         }
     }
-    TestCase { name: "ControlCenterDiskCapacity"; when: root.target !== null
+    ProbeTestCase { name: "ControlCenterDiskCapacity"; when: root.target !== null
         function test_disk_capacity_is_visible_in_summary_and_details() {
             for (const text of ["DISK", "30%"])
                 if (!Visual.findText(root.target.content, text)) { console.error("resource summary: visible text is missing", text); return Qt.exit(1); }

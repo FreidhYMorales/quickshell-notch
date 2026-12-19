@@ -24,7 +24,7 @@ ShellRoot {
         }
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "TrayHover"
         when: root.target !== null
         function test_hover() {

@@ -11,7 +11,7 @@ ShellRoot { id: root; property var target: null
             root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, view: "resources", resourceStats: ({ cpu: 37, ram: 62 }) });
         }
     }
-    TestCase { name: "ControlCenterResourceValues"; when: root.target !== null
+    ProbeTestCase { name: "ControlCenterResourceValues"; when: root.target !== null
         function test_cpu_ram_values_are_visible() {
             for (const text of ["CPU", "37%", "RAM", "62%"])
                 if (!Visual.findText(root.target.content, text)) { console.error("resource view: visible text is missing", text); return Qt.exit(1); }

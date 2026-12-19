@@ -11,6 +11,7 @@ test("compact Control Center summary excludes detailed NPU readings", () => {
     qml,
     `import QtQuick
 import QtTest
+import "${new URL(".", import.meta.url).href}"
 import Quickshell
 ShellRoot {
   id: root; property var target: null
@@ -20,7 +21,7 @@ ShellRoot {
     if (c.status !== Component.Ready || !Quickshell.screens.length) { Qt.exit(2); return; }
     root.target = c.createObject(null, { screen: Quickshell.screens[0], open: true, resourceStats: ({ cpu: 37, ram: 62, npuStats: ({ status: "available", utilization: 45, currentFrequencyMHz: 900, currentFrequencyStatus: "available", maxFrequencyMHz: 1200, maxFrequencyStatus: "available", memoryUtilization: 42, memoryUtilizationStatus: "available" }) }) });
   }}
-  TestCase { name: "NpuCompactSummary"; when: root.target !== null
+  ProbeTestCase { name: "NpuCompactSummary"; when: root.target !== null
     function has(items, value) { for (const item of items) if ((item.visible && item.text === value) || (item.children && has(item.children, value))) return true; return false; }
     function named(items, name) { for (const item of items) { if (item.objectName === name) return item; const found = item.children ? named(item.children, name) : null; if (found) return found; } return null; }
     function test_summary_is_unchanged() {

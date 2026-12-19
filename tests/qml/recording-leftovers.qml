@@ -4,7 +4,7 @@ import Quickshell
 ShellRoot {
     id: root
     property var services: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_SERVICES_URL") + '" as Services; QtObject { property var recorder: Services.Recorder; property var notifs: Services.Notifs }', root)
-    TestCase {
+    ProbeTestCase {
         name: "RecordingLeftovers"; when: true
         function test_leftovers() {
             // The idle notch reads this at startup, which creates the singleton.

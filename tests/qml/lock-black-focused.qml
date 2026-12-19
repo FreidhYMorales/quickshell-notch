@@ -18,7 +18,7 @@ ShellRoot {
         }
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "LockBlackFocused"
         when: window.visible
 

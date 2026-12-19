@@ -20,7 +20,7 @@ ShellRoot {
             target.step({ type: "TrayHover", count: 2 });
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "TrayMultiple"
         when: root.target !== null
         function test_icons() {

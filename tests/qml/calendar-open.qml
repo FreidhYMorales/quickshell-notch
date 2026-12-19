@@ -23,7 +23,7 @@ ShellRoot {
 
     }
 
-    TestCase {
+    ProbeTestCase {
         function test_open_and_back() {
             const component = Qt.createComponent(Quickshell.env("NOTCH_CENTER_URL") + "/CenterSurface.qml");
             if (component.status !== Component.Ready || Quickshell.screens.length === 0)

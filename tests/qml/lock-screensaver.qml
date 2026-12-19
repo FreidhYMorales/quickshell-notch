@@ -61,7 +61,7 @@ ShellRoot {
         }
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "LockScreensaver"
         when: window.visible
 

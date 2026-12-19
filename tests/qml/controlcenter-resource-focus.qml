@@ -25,7 +25,7 @@ ShellRoot {
             });
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "ControlCenterResourceFocus"
         when: root.target !== null
         // Polls `condition` until it holds or `ms` pass; under load events

@@ -10,7 +10,7 @@ ShellRoot {
         interval: 500; running: true
         onTriggered: idle = Qt.createComponent(Quickshell.env("NOTCH_TEST_IDLE")).createObject(null, {screen: Quickshell.screens[0]})
     }
-    TestCase {
+    ProbeTestCase {
         name: "RecordingCountdownCancel"; when: root.idle !== null
         function test_cancel() {
             if (typeof root.recorder.beginCountdown !== "function") { console.error("countdown cancel: timer unavailable"); return Qt.exit(2); }
