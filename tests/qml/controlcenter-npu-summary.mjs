@@ -24,13 +24,16 @@ ShellRoot {
     function has(items, value) { for (const item of items) if ((item.visible && item.text === value) || (item.children && has(item.children, value))) return true; return false; }
     function named(items, name) { for (const item of items) { if (item.objectName === name) return item; const found = item.children ? named(item.children, name) : null; if (found) return found; } return null; }
     function test_summary_is_unchanged() {
-      // The battery reads the fixture's NPU utilization, as the laptop's did:
-      // the panel shows it, so only the compact summary is searched.
+      // The battery reads the fixture's NPU utilization, as the laptop's did.
       root.services.battery.percentage = 45; wait(300);
       const summary = named(root.target.content, "cc-resource-summary");
       if (!summary) { console.error("compact resources summary is missing"); Qt.exit(1); return; }
       for (const text of ["CPU", "37%", "RAM", "62%"]) if (!has([summary], text)) { console.error("summary missing " + text); Qt.exit(1); return; }
-      for (const text of ["NPU utilization", "NPU current frequency", "NPU maximum frequency", "NPU memory utilization", "45%", "900 MHz", "1200 MHz", "42%"]) if (has([summary], text)) { console.error("NPU detail leaked into summary: " + text); Qt.exit(1); return; }
+      // No live reading shows the NPU labels or MHz values: the whole root view
+      // must keep them out. The percentages can match live readings (battery,
+      // disk), so they are looked for in the summary only.
+      for (const text of ["NPU utilization", "NPU current frequency", "NPU maximum frequency", "NPU memory utilization", "900 MHz", "1200 MHz"]) if (has(root.target.content, text)) { console.error("NPU detail leaked into summary: " + text); Qt.exit(1); return; }
+      for (const text of ["45%", "42%"]) if (has([summary], text)) { console.error("NPU detail leaked into summary: " + text); Qt.exit(1); return; }
       Qt.exit(0);
     }
   }
