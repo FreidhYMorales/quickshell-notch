@@ -58,6 +58,7 @@ Singleton {
     readonly property string assistantPlaceholder: "Preguntá algo"
     readonly property string assistantStarting: "iniciando (compilando modelo)"
     readonly property string assistantReloading: "recargando (~15 s)"
+    readonly property string assistantTooLong: "pregunta demasiado larga"
     readonly property string assistantDown: "servicio caído · reintentando"
     readonly property string assistantMismatch: "actualizá el asistente"
     readonly property string assistantMeta: "%1 · primer token %2"
