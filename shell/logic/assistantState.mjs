@@ -3,7 +3,7 @@
 // Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
 
 // The npu-assistant protocol version this client speaks.
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 
 export function initialView() {
   return { status: "idle", answer: "", device: "", firstToken: "" };
@@ -21,6 +21,7 @@ function withChanges(view, changes) {
 const ERROR_STATUS = {
   protocol_mismatch: "mismatch",
   reloading: "reloading",
+  too_long: "too_long",
   starting: "starting",
 };
 
