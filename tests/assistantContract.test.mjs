@@ -9,7 +9,12 @@ import {
   PROTOCOL_VERSION,
   reduce,
 } from "../shell/logic/assistantState.mjs";
-import { reduceConversation } from "../shell/logic/assistantConversation.mjs";
+import {
+  cancelMessage,
+  initialTurn,
+  reduceConversation,
+  reduceTurn,
+} from "../shell/logic/assistantConversation.mjs";
 import { confirmMessage } from "../shell/logic/assistantConfirm.mjs";
 import {
   initialList,
@@ -97,4 +102,20 @@ test("a confirmed delete or clear sends what the contract examples show", () => 
     confirmMessage({ kind: "clear" }),
     example("clear_history.json"),
   );
+});
+
+test("Esc with a question in flight sends what the cancel example shows, and nothing otherwise", () => {
+  let turn = initialTurn();
+  assert.equal(cancelMessage(turn), null);
+  turn = reduceTurn(turn, { type: "asked", id: "r1", text: "¿qué es git?" });
+  assert.deepEqual(cancelMessage(turn), example("cancel.json"));
+  turn = reduceTurn(turn, { type: "token", id: "r1", text: "Un" });
+  assert.deepEqual(cancelMessage(turn), example("cancel.json"));
+  turn = reduceTurn(turn, {
+    type: "done",
+    id: "r1",
+    device: "NPU",
+    first_token_ms: 400,
+  });
+  assert.equal(cancelMessage(turn), null);
 });
