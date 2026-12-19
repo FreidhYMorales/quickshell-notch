@@ -367,3 +367,49 @@ test("the wrapper runs the command on fresh config and cache directories it remo
     rmSync(real.root, { recursive: true, force: true });
   }
 });
+
+test("qs is refused on the real config or cache directory however a probe spells it, or when it clears the variable", () => {
+  const real = session();
+  try {
+    const path = fakeQs(real);
+    const home = join(real.root, "home");
+    const config = join(home, ".config");
+    const cache = join(home, ".cache");
+    spawnSync("mkdir", ["-p", config, cache, join(real.root, "sub")]);
+    symlinkSync(config, join(real.root, "config-link"));
+    symlinkSync(cache, join(real.root, "cache-link"));
+    const env = Object.assign({
+      HOME: home,
+      XDG_CONFIG_HOME: config,
+      XDG_CACHE_HOME: cache,
+    }, path);
+    for (
+      const [variable, dir, link, words] of [
+        ["XDG_CONFIG_HOME", config, join(real.root, "config-link"), "config"],
+        ["XDG_CACHE_HOME", cache, join(real.root, "cache-link"), "cache"],
+      ]
+    ) {
+      const probes = [
+        `${variable}="${dir}/" qs -p probe-f.qml`,
+        `${variable}="${home}/./${dir.split("/").pop()}" qs -p probe-f.qml`,
+        `${variable}="${home}/../home/${
+          dir.split("/").pop()
+        }" qs -p probe-f.qml`,
+        `${variable}="${link}" qs -p probe-f.qml`,
+        `unset ${variable}; qs -p probe-f.qml`,
+      ];
+      for (const probe of probes) {
+        const result = isolated(real, probe, env);
+        assert.equal(result.status, 97, probe + "\n" + result.stderr);
+        assert.equal(result.stdout, "", probe);
+        assert.match(
+          result.stderr,
+          new RegExp("real " + words + " directory.*probe-f\\.qml"),
+          probe,
+        );
+      }
+    }
+  } finally {
+    rmSync(real.root, { recursive: true, force: true });
+  }
+});
