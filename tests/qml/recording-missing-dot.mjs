@@ -24,6 +24,7 @@ test("missing recorder leaves no red dot", () => {
       `
 import QtQuick
 import QtTest
+import "${new URL(".", import.meta.url).href}"
 import Quickshell
 ShellRoot {
     id: root
@@ -48,7 +49,7 @@ ShellRoot {
         panel = Qt.createComponent(Quickshell.env("NOTCH_TEST_SURFACE")).createObject(null, {screen: Quickshell.screens[0], open: true});
         idle = Qt.createComponent(Quickshell.env("NOTCH_TEST_IDLE")).createObject(null, {screen: Quickshell.screens[0]});
     } }
-    TestCase {
+    ProbeTestCase {
         name: "MissingRecorderDot"; when: root.panel !== null && root.idle !== null
         function test_missing() {
             wait(500);

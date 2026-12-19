@@ -20,6 +20,7 @@ test("recorder startup failure is shown in notifications", () => {
       `
 import QtQuick
 import QtTest
+import "${new URL(".", import.meta.url).href}"
 import Quickshell
 ShellRoot {
     id: root
@@ -33,7 +34,7 @@ ShellRoot {
         return null;
     }
     Timer { running: true; interval: 500; onTriggered: root.panel = Qt.createComponent(Quickshell.env("NOTCH_TEST_SURFACE")).createObject(null, {screen: Quickshell.screens[0], open: true}) }
-    TestCase {
+    ProbeTestCase {
         name: "RecordingFailure"; when: root.panel !== null
         function test_failure() {
             wait(500);

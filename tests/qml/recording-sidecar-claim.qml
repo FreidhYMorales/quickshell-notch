@@ -5,7 +5,7 @@ ShellRoot {
     id: root
     property var recorder: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_SERVICES_URL") + '" as Services; QtObject { property var service: Services.Recorder }', root).service
     property var results: []
-    TestCase {
+    ProbeTestCase {
         name: "RecordingSidecarClaim"; when: true
         function test_claim() {
             if (typeof root.recorder.claimSidecar === "function") {

@@ -27,7 +27,7 @@ ShellRoot {
         printErrors: false
     }
 
-    TestCase {
+    ProbeTestCase {
         name: "RecordingCountdownEarly"
         when: true
 
