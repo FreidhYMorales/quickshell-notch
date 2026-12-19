@@ -30,6 +30,8 @@ export function reduce(view, event) {
     return withChanges(view, { status: ERROR_STATUS[event.code] });
   }
   if (event.type === "state") return withChanges(view, { status: event.state });
+  // A cancelled question leaves nothing shown; the next one can be asked.
+  if (event.type === "cancelled") return initialView();
   // A new conversation clears the answer; starting, down or mismatch stay shown.
   if (event.type === "new_conversation") {
     const status = view.status === "done" ? "idle" : view.status;

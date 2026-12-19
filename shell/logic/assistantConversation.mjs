@@ -13,6 +13,13 @@ export function commandFor(text) {
 export function reduceConversation(messages, event) {
   if (event.type === "history") return event.messages.slice();
   if (event.type === "new_conversation") return [];
+  if (event.type === "cancelled") {
+    // Drop the partial answer, if any, then its question.
+    let end = messages.length;
+    if (end > 0 && messages[end - 1].role === "assistant") end -= 1;
+    if (end > 0 && messages[end - 1].role === "user") end -= 1;
+    return messages.slice(0, end);
+  }
   if (event.type === "asked") {
     return messages.concat([{ role: "user", text: event.text }]);
   }
