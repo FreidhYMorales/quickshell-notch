@@ -9,7 +9,7 @@ ShellRoot {
     property var services: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_SERVICES_URL") + '" as Services; QtObject { property var theme: Services.Theme }', root)
     property var warmup: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_COMPONENTS_URL") + '" as Components; Components.ThemeWarmup { monitorName: "DP-1" }', root)
 
-    TestCase {
+    ProbeTestCase {
         name: "ThemeWarmup"
         when: true
 

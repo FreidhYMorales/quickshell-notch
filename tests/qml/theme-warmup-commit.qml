@@ -11,7 +11,7 @@ ShellRoot {
     property var first: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_COMPONENTS_URL") + '" as Components; Components.ThemeWarmup { monitorName: "DP-1" }', root)
     property var second: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_COMPONENTS_URL") + '" as Components; Components.ThemeWarmup { monitorName: "DP-2" }', root)
 
-    TestCase {
+    ProbeTestCase {
         name: "ThemeWarmupCommit"
         when: true
 

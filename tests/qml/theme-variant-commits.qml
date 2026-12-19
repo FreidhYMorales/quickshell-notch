@@ -9,7 +9,7 @@ ShellRoot {
     property var services: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_SERVICES_URL") + '" as Services; QtObject { property var theme: Services.Theme; property var wallpapers: Services.Wallpapers }', root)
     property var config: Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_CONFIG_URL") + '" as Config; QtObject { property var colours: Config.Colours }', root)
 
-    TestCase {
+    ProbeTestCase {
         name: "ThemeVariantCommits"
         when: true
 
