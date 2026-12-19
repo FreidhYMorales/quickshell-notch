@@ -16,6 +16,13 @@ Item {
     id: root
 
     required property var screen
+    // The question's first text: what followed a leading ? or ¿ in the search.
+    property string seed: ""
+    // The seed and the visibility come from one state change, in either order.
+    onSeedChanged: if (visible && seed !== "") {
+        question.text = seed;
+        question.cursorPosition = seed.length;
+    }
     readonly property var scheme: Colours.paletteFor(screen)
     readonly property var view: Assistant.view
     property bool listing: false
@@ -110,12 +117,13 @@ Item {
                 clip: true
                 font.family: Fonts.family
                 font.pixelSize: Fonts.launcherItem
-                // Each opening starts from an empty question.
+                // Each opening starts from the seed (empty unless entered with ? or ¿).
                 // A confirmation never outlives the view it was asked in.
                 onVisibleChanged: if (visible) {
                     Assistant.cancelConfirm();
                     root.listing = false;
-                    clear();
+                    text = root.seed;
+                    cursorPosition = text.length;
                     forceActiveFocus();
                 }
                 onTextChanged: if (root.listing)
