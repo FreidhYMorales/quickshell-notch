@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs a command (the QML probe targets) away from the user's real shell
-# state: on a fresh runtime directory and a fresh state directory, both
-# removed when the command ends. Its exit code is the command's.
+# state: on fresh runtime, state, config and cache directories, all removed
+# when the command ends. Its exit code is the command's.
 set -u
 
 # Short paths on purpose: the linked Hyprland socket sits at
@@ -9,7 +9,7 @@ set -u
 # must stay under 108 bytes (a long $TMPDIR would break it).
 base=$(mktemp -d /tmp/np-XXXXXX) || exit 1
 trap 'rm -rf "$base"' EXIT INT TERM
-mkdir -m 700 "$base/r" "$base/s"
+mkdir -m 700 "$base/r" "$base/s" "$base/c" "$base/k"
 
 # The session's sockets (Wayland, Hyprland, PipeWire, the bus, ...) stay
 # reachable through links; the shell's own entries (its instances and its
@@ -52,4 +52,5 @@ exec "$real_qs" "\$@"
 SHIM
 chmod 755 "$base/bin/qs"
 
-PATH="$base/bin:$PATH" XDG_RUNTIME_DIR="$base/r" XDG_STATE_HOME="$base/s" "$@"
+PATH="$base/bin:$PATH" XDG_RUNTIME_DIR="$base/r" XDG_STATE_HOME="$base/s" \
+    XDG_CONFIG_HOME="$base/c" XDG_CACHE_HOME="$base/k" "$@"
