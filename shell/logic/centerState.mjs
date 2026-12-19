@@ -353,6 +353,7 @@ const handlers = {
         keyboard: merge(keyboard, {
           sub: "assistant",
           seed: text.startsWith("?") ? text.slice(1) : text,
+          fromSearch: true,
           query: "",
           index: 0,
         }),
@@ -416,18 +417,21 @@ const handlers = {
       effects: [{ type: "power.run", action: chosen }],
     };
   },
-  // Back from the assistant goes to an empty search.
+  // Entered from the search with ? or ¿, back goes to an empty search;
+  // opened with SUPER+I, back closes the launcher.
   AssistantBack(state) {
     const { keyboard } = state.global;
     if (keyboard?.kind !== "launcher" || keyboard.sub !== "assistant") {
       return unchanged(state);
     }
+    if (!keyboard.fromSearch) return setGlobal(state, { keyboard: null });
     return setGlobal(state, {
       keyboard: merge(keyboard, {
         sub: null,
         query: "",
         index: 0,
         seed: "",
+        fromSearch: false,
       }),
     });
   },
