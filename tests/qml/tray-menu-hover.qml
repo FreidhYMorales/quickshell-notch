@@ -20,7 +20,7 @@ ShellRoot {
             target.step({ type: "TrayHover", count: 1 });
         }
     }
-    TestCase {
+    ProbeTestCase {
         name: "TrayMenuHover"
         when: root.target !== null
         function test_hover() {

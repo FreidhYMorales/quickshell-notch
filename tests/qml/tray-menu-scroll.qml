@@ -9,7 +9,7 @@ ShellRoot {
     readonly property var items: SystemTray.items
     readonly property var target: setup.target
     TrayMenuSetup { id: setup }
-    TestCase {
+    ProbeTestCase {
         name: "TrayMenuScroll"
         when: root.target !== null
         function test_scroll() {

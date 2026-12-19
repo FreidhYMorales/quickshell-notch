@@ -7,7 +7,7 @@ import "visual.mjs" as Visual
 ShellRoot {
     id: root
     TrayMenuSetup { id: setup }
-    TestCase {
+    ProbeTestCase {
         name: "TrayMenuIndicator"
         when: setup.target !== null
         function test_indicator() {
