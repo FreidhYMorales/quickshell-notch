@@ -1,4 +1,4 @@
-// Replays the npu-assistant service's contract examples (protocol v7).
+// Replays the npu-assistant service's contract examples (protocol v8).
 // The fixtures are copies of npu-assistant's tests/contract/*.json: when the
 // service bumps PROTOCOL_VERSION, copy them again and update the expectations.
 import { test } from "node:test";
@@ -14,8 +14,12 @@ import {
   initialTurn,
   reduceConversation,
   reduceTurn,
+  requestMessage,
 } from "../shell/logic/assistantConversation.mjs";
-import { confirmMessage } from "../shell/logic/assistantConfirm.mjs";
+import {
+  confirmMessage,
+  reduceConfirm,
+} from "../shell/logic/assistantConfirm.mjs";
 import {
   initialList,
   reduceList,
@@ -32,6 +36,9 @@ const EXPECTED_STATUS = {
   "delete_conversation.json": "idle",
   "done.json": "done",
   "error.json": "starting",
+  "error-big-model-failed.json": "big_model_failed",
+  "error-big-model-refused.json": "big_model_refused",
+  "error-foreign-model-loaded.json": "evict",
   "error-protocol-mismatch.json": "mismatch",
   "error-reloading.json": "reloading",
   "error-too-long.json": "too_long",
@@ -40,8 +47,11 @@ const EXPECTED_STATUS = {
   "list_conversations.json": "idle",
   "new_conversation.json": "idle",
   "request.json": "idle",
+  "request-code.json": "idle",
+  "request-code-evict.json": "idle",
   "resume.json": "idle",
   "state.json": "starting",
+  "state-loading-qwen.json": "loading_qwen",
   "state-reloading.json": "reloading",
   "token.json": "answering",
 };
@@ -55,7 +65,7 @@ test("every contract example has an expected status", () => {
 
 test("each contract example reduces to its expected status", () => {
   const names = Object.keys(EXPECTED_STATUS);
-  assert.equal(names.length, 19);
+  assert.equal(names.length, 25);
   for (const name of names) {
     const event = JSON.parse(readFileSync(new URL(name, DIR), "utf8"));
     assert.equal(
@@ -71,7 +81,7 @@ function example(name) {
 }
 
 test("the client speaks the protocol version of the contract examples", () => {
-  assert.equal(PROTOCOL_VERSION, 7);
+  assert.equal(PROTOCOL_VERSION, 8);
   assert.equal(example("hello.json").protocol_version, PROTOCOL_VERSION);
 });
 
@@ -121,4 +131,58 @@ test("Esc with a question in flight sends what the cancel example shows, and not
     first_token_ms: 400,
   });
   assert.equal(cancelMessage(turn), null);
+});
+
+test("a question sends what the request examples show, in each mode", () => {
+  assert.deepEqual(
+    requestMessage("r1", "¿qué es un rebase interactivo?", "npu", false),
+    example("request.json"),
+  );
+  assert.deepEqual(
+    requestMessage(
+      "r2",
+      "escribe un parser de argumentos en Python",
+      "code",
+      false,
+    ),
+    example("request-code.json"),
+  );
+  assert.deepEqual(
+    requestMessage(
+      "r3",
+      "escribe un parser de argumentos en Python",
+      "code",
+      true,
+    ),
+    example("request-code-evict.json"),
+  );
+});
+
+test("a refused or failed qwen3.6 keeps the service's reason to show", () => {
+  assert.equal(
+    reduce(initialView(), example("error-big-model-refused.json")).detail,
+    "not enough memory: 12.0 GB available, 19.5 GB needed",
+  );
+  assert.equal(
+    reduce(initialView(), example("error-big-model-failed.json")).detail,
+    "<urlopen error [Errno 111] Connection refused>",
+  );
+});
+
+test("another client's model asks to evict it; Enter re-sends the question with evict, Esc drops it", () => {
+  const pending = reduceConfirm(null, {
+    type: "evict",
+    error: example("error-foreign-model-loaded.json"),
+    text: "escribe un parser de argumentos en Python",
+  });
+  assert.deepEqual(pending, {
+    kind: "evict",
+    models: "gpt-oss:20b",
+    text: "escribe un parser de argumentos en Python",
+  });
+  assert.deepEqual(
+    confirmMessage(pending, "r3"),
+    example("request-code-evict.json"),
+  );
+  assert.equal(reduceConfirm(pending, { type: "cancel" }), null);
 });

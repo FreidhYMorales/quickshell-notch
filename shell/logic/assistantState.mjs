@@ -1,12 +1,26 @@
 // Assistant mode: reduces the npu-assistant service's socket messages
-// (protocol v5, see the service's tests/contract) to what the mode shows.
+// (protocol v8, see the service's tests/contract) to what the mode shows.
 // Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
 
 // The npu-assistant protocol version this client speaks.
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 
 export function initialView() {
   return { status: "idle", answer: "", device: "", firstToken: "" };
+}
+
+// The statuses that take a new question: after a refusal (too long, or a
+// refused or failed qwen3.6) the next one can be asked at once.
+const ASKABLE = [
+  "idle",
+  "done",
+  "too_long",
+  "big_model_refused",
+  "big_model_failed",
+];
+
+export function canAskIn(status) {
+  return ASKABLE.indexOf(status) !== -1;
 }
 
 export function firstTokenLabel(ms) {
@@ -23,6 +37,9 @@ const ERROR_STATUS = {
   reloading: "reloading",
   too_long: "too_long",
   starting: "starting",
+  big_model_refused: "big_model_refused",
+  big_model_failed: "big_model_failed",
+  foreign_model_loaded: "evict",
 };
 
 export function reduce(view, event) {
@@ -32,7 +49,11 @@ export function reduce(view, event) {
     return withChanges(view, { status: "down" });
   }
   if (event.type === "error" && ERROR_STATUS[event.code]) {
-    return withChanges(view, { status: ERROR_STATUS[event.code] });
+    // detail: the service's reason, shown after a refused or failed qwen3.6.
+    return withChanges(view, {
+      status: ERROR_STATUS[event.code],
+      detail: event.detail ?? "",
+    });
   }
   if (event.type === "state") return withChanges(view, { status: event.state });
   // A cancelled question leaves nothing shown; the next one can be asked.

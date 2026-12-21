@@ -25,8 +25,9 @@ Singleton {
     property var list: AssistantList.initialList()
     property var pending: null
     property int nextId: 1
-    // After a question refused as too long, a shorter one can be asked at once.
-    readonly property bool canAsk: socket.connected && (view.status === "idle" || view.status === "done" || view.status === "too_long")
+    // "npu" (Gemma) or "code" (qwen3.6): set by "/npu" and "/code", off on every start.
+    property string mode: "npu"
+    readonly property bool canAsk: socket.connected && AssistantState.canAskIn(view.status)
 
     // A slash command typed as the whole question runs instead of being asked.
     function ask(text: string): void {
@@ -38,6 +39,11 @@ Singleton {
             root.askClear();
             return;
         }
+        const command = AssistantConversation.commandFor(text);
+        if (command === "code" || command === "npu") {
+            root.mode = command;
+            return;
+        }
         if (!root.canAsk || text.trim() === "")
             return;
         const id = "q" + root.nextId;
@@ -46,11 +52,7 @@ Singleton {
             id: id,
             text: text.trim()
         });
-        root.send({
-            type: "request",
-            id: id,
-            text: text.trim()
-        });
+        root.send(AssistantConversation.requestMessage(id, text.trim(), root.mode, false));
         root.nextId += 1;
     }
 
@@ -110,14 +112,35 @@ Singleton {
             });
     }
 
+    // Esc on the eviction question also drops the question it was asked for.
     function cancelConfirm(): void {
+        const evict = root.pending !== null && root.pending.kind === "evict";
         root.pending = AssistantConfirm.reduceConfirm(root.pending, {
             type: "cancel"
         });
+        if (evict)
+            root.apply({
+                type: "cancelled"
+            });
     }
 
     // Enter on the confirmation: send it, then list again with `filterText`.
+    // An agreed eviction re-sends the question, which stays on screen, as a new request.
     function confirm(filterText: string): void {
+        if (root.pending !== null && root.pending.kind === "evict") {
+            const id = "q" + root.nextId;
+            const resent = AssistantConfirm.confirmMessage(root.pending, id);
+            root.pending = null;
+            if (!socket.connected)
+                return;
+            root.turn = AssistantConversation.reduceTurn(root.turn, {
+                type: "asked",
+                id: id
+            });
+            root.send(resent);
+            root.nextId += 1;
+            return;
+        }
         const message = AssistantConfirm.confirmMessage(root.pending);
         root.cancelConfirm();
         if (message === null || !socket.connected || root.view.status === "answering")
@@ -144,6 +167,15 @@ Singleton {
     }
 
     function apply(event: var): void {
+        // Another client's model: ask to evict it for the question just refused.
+        if (event.type === "error" && event.code === "foreign_model_loaded") {
+            const last = root.conversation[root.conversation.length - 1];
+            root.pending = AssistantConfirm.reduceConfirm(root.pending, {
+                type: "evict",
+                error: event,
+                text: last && last.role === "user" ? last.text : ""
+            });
+        }
         root.view = AssistantState.reduce(root.view, event);
         root.conversation = AssistantConversation.reduceConversation(root.conversation, event);
         root.list = AssistantList.reduceList(root.list, event);

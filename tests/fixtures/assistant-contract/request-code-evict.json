@@ -1,0 +1,7 @@
+{
+  "type": "request",
+  "id": "r3",
+  "text": "escribe un parser de argumentos en Python",
+  "mode": "code",
+  "evict": true
+}

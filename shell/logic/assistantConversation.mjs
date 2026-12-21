@@ -4,10 +4,21 @@
 // Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
 
 // Slash commands typed as the whole question, like a TUI's: "/new" -> "new".
-const COMMANDS = { "/new": "new", "/clear": "clear" };
+const COMMANDS = {
+  "/new": "new",
+  "/clear": "clear",
+  "/code": "code",
+  "/npu": "npu",
+};
 
 export function commandFor(text) {
   return COMMANDS[text.trim()] ?? null;
+}
+
+// The request a question sends: mode "npu" (Gemma) or "code" (qwen3.6); evict
+// says the owner agreed to unload another client's model (protocol v8).
+export function requestMessage(id, text, mode, evict) {
+  return { type: "request", id: id, text: text, mode: mode, evict: evict };
 }
 
 export function reduceConversation(messages, event) {

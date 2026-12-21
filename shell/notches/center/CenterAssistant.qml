@@ -51,6 +51,12 @@ Item {
             return Strings.assistantReloading;
         case "too_long":
             return Strings.assistantTooLong;
+        case "loading_qwen":
+            return Strings.assistantLoadingQwen;
+        case "big_model_refused":
+            return Strings.assistantQwenRefused.arg(view.detail);
+        case "big_model_failed":
+            return Strings.assistantQwenFailed.arg(view.detail);
         case "down":
             return Strings.assistantDown;
         case "mismatch":
@@ -108,12 +114,24 @@ Item {
                 font.pixelSize: Fonts.launcherItem
             }
 
+            Text {
+                id: mode
+
+                objectName: "assistant-mode"
+                anchors.verticalCenter: parent.verticalCenter
+                visible: Assistant.mode === "code"
+                text: Strings.assistantCodeMode
+                color: root.scheme.primary
+                font.family: Fonts.family
+                font.pixelSize: Fonts.launcherItem
+            }
+
             TextInput {
                 id: question
 
                 objectName: "assistant-question"
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - glyph.width - parent.spacing
+                width: parent.width - glyph.width - parent.spacing - (mode.visible ? mode.width + parent.spacing : 0)
                 focus: root.visible
                 color: root.scheme.onSurface
                 clip: true
@@ -227,7 +245,7 @@ Item {
             objectName: "assistant-confirm"
             width: parent.width
             visible: Assistant.pending !== null
-            text: Assistant.pending === null ? "" : Assistant.pending.kind === "clear" ? Strings.assistantConfirmClear : Strings.assistantConfirmDelete.arg(Assistant.pending.title)
+            text: Assistant.pending === null ? "" : Assistant.pending.kind === "clear" ? Strings.assistantConfirmClear : Assistant.pending.kind === "evict" ? Strings.assistantConfirmEvict.arg(Assistant.pending.models) : Strings.assistantConfirmDelete.arg(Assistant.pending.title)
             wrapMode: Text.Wrap
             color: root.scheme.primary
             font.family: Fonts.family
