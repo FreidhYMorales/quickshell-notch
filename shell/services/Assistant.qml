@@ -24,6 +24,8 @@ Singleton {
     property var turn: AssistantConversation.initialTurn()
     property var list: AssistantList.initialList()
     property var pending: null
+    // The last question sent, as sent: a refusal that asks first re-sends it.
+    property var asked: null
     property int nextId: 1
     // "npu" (Gemma) or "code" (qwen3.6): set by "/npu" and "/code", off on every start.
     property string mode: "npu"
@@ -52,7 +54,7 @@ Singleton {
             id: id,
             text: text.trim()
         });
-        root.send(AssistantConversation.requestMessage(id, text.trim(), root.mode, false));
+        root.send(root.asked);
         root.nextId += 1;
     }
 
@@ -137,6 +139,7 @@ Singleton {
                 type: "asked",
                 id: id
             });
+            root.asked = resent;
             root.send(resent);
             root.nextId += 1;
             return;
@@ -167,13 +170,14 @@ Singleton {
     }
 
     function apply(event: var): void {
+        if (event.type === "asked")
+            root.asked = AssistantConversation.requestMessage(event.id, event.text, root.mode, false);
         // Another client's model: ask to evict it for the question just refused.
         if (event.type === "error" && event.code === "foreign_model_loaded") {
-            const last = root.conversation[root.conversation.length - 1];
             root.pending = AssistantConfirm.reduceConfirm(root.pending, {
-                type: "evict",
+                type: "refused",
                 error: event,
-                text: last && last.role === "user" ? last.text : ""
+                request: root.asked
             });
         }
         root.view = AssistantState.reduce(root.view, event);
