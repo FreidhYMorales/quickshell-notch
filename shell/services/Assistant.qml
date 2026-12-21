@@ -126,7 +126,7 @@ Singleton {
         root.pending = AssistantConfirm.reduceConfirm(root.pending, {
             type: "cancel"
         });
-        if (evict)
+        if (refused)
             root.apply({
                 type: "cancelled"
             });
