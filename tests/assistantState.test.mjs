@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  canAskIn,
   firstTokenLabel,
   initialView,
   reduce,
@@ -113,4 +114,23 @@ test("a new conversation clears the answer and keeps the starting status while t
     ]),
     { status: "idle", answer: "", device: "", firstToken: "" },
   );
+});
+
+test("a question can be asked again after qwen3.6 is refused or fails, not while it loads", () => {
+  for (
+    const status of [
+      "idle",
+      "done",
+      "too_long",
+      "big_model_refused",
+      "big_model_failed",
+    ]
+  ) {
+    assert.equal(canAskIn(status), true, status);
+  }
+  for (
+    const status of ["answering", "loading_qwen", "evict", "starting", "down"]
+  ) {
+    assert.equal(canAskIn(status), false, status);
+  }
 });
