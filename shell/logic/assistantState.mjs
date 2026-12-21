@@ -35,7 +35,11 @@ export function reduce(view, event) {
     return withChanges(view, { status: "down" });
   }
   if (event.type === "error" && ERROR_STATUS[event.code]) {
-    return withChanges(view, { status: ERROR_STATUS[event.code] });
+    // detail: the service's reason, shown after a refused or failed qwen3.6.
+    return withChanges(view, {
+      status: ERROR_STATUS[event.code],
+      detail: event.detail ?? "",
+    });
   }
   if (event.type === "state") return withChanges(view, { status: event.state });
   // A cancelled question leaves nothing shown; the next one can be asked.
