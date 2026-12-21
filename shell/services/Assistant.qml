@@ -25,6 +25,8 @@ Singleton {
     property var list: AssistantList.initialList()
     property var pending: null
     property int nextId: 1
+    // "npu" (Gemma) or "code" (qwen3.6): set by "/npu" and "/code", off on every start.
+    property string mode: "npu"
     readonly property bool canAsk: socket.connected && AssistantState.canAskIn(view.status)
 
     // A slash command typed as the whole question runs instead of being asked.
@@ -37,6 +39,11 @@ Singleton {
             root.askClear();
             return;
         }
+        const command = AssistantConversation.commandFor(text);
+        if (command === "code" || command === "npu") {
+            root.mode = command;
+            return;
+        }
         if (!root.canAsk || text.trim() === "")
             return;
         const id = "q" + root.nextId;
@@ -45,11 +52,7 @@ Singleton {
             id: id,
             text: text.trim()
         });
-        root.send({
-            type: "request",
-            id: id,
-            text: text.trim()
-        });
+        root.send(AssistantConversation.requestMessage(id, text.trim(), root.mode, false));
         root.nextId += 1;
     }
 
