@@ -1,0 +1,6 @@
+{
+  "type": "error",
+  "id": "r2",
+  "code": "big_model_failed",
+  "detail": "<urlopen error [Errno 111] Connection refused>"
+}

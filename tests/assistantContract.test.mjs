@@ -1,4 +1,4 @@
-// Replays the npu-assistant service's contract examples (protocol v7).
+// Replays the npu-assistant service's contract examples (protocol v8).
 // The fixtures are copies of npu-assistant's tests/contract/*.json: when the
 // service bumps PROTOCOL_VERSION, copy them again and update the expectations.
 import { test } from "node:test";
@@ -32,6 +32,9 @@ const EXPECTED_STATUS = {
   "delete_conversation.json": "idle",
   "done.json": "done",
   "error.json": "starting",
+  "error-big-model-failed.json": "big_model_failed",
+  "error-big-model-refused.json": "big_model_refused",
+  "error-foreign-model-loaded.json": "evict",
   "error-protocol-mismatch.json": "mismatch",
   "error-reloading.json": "reloading",
   "error-too-long.json": "too_long",
@@ -40,8 +43,11 @@ const EXPECTED_STATUS = {
   "list_conversations.json": "idle",
   "new_conversation.json": "idle",
   "request.json": "idle",
+  "request-code.json": "idle",
+  "request-code-evict.json": "idle",
   "resume.json": "idle",
   "state.json": "starting",
+  "state-loading-qwen.json": "loading_qwen",
   "state-reloading.json": "reloading",
   "token.json": "answering",
 };
@@ -55,7 +61,7 @@ test("every contract example has an expected status", () => {
 
 test("each contract example reduces to its expected status", () => {
   const names = Object.keys(EXPECTED_STATUS);
-  assert.equal(names.length, 19);
+  assert.equal(names.length, 25);
   for (const name of names) {
     const event = JSON.parse(readFileSync(new URL(name, DIR), "utf8"));
     assert.equal(
@@ -71,7 +77,7 @@ function example(name) {
 }
 
 test("the client speaks the protocol version of the contract examples", () => {
-  assert.equal(PROTOCOL_VERSION, 7);
+  assert.equal(PROTOCOL_VERSION, 8);
   assert.equal(example("hello.json").protocol_version, PROTOCOL_VERSION);
 });
 

@@ -1,0 +1,6 @@
+{
+  "type": "error",
+  "id": "r2",
+  "code": "foreign_model_loaded",
+  "detail": "gpt-oss:20b"
+}
