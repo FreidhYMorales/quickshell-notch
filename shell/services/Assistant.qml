@@ -112,14 +112,35 @@ Singleton {
             });
     }
 
+    // Esc on the eviction question also drops the question it was asked for.
     function cancelConfirm(): void {
+        const evict = root.pending !== null && root.pending.kind === "evict";
         root.pending = AssistantConfirm.reduceConfirm(root.pending, {
             type: "cancel"
         });
+        if (evict)
+            root.apply({
+                type: "cancelled"
+            });
     }
 
     // Enter on the confirmation: send it, then list again with `filterText`.
+    // An agreed eviction re-sends the question, which stays on screen, as a new request.
     function confirm(filterText: string): void {
+        if (root.pending !== null && root.pending.kind === "evict") {
+            const id = "q" + root.nextId;
+            const resent = AssistantConfirm.confirmMessage(root.pending, id);
+            root.pending = null;
+            if (!socket.connected)
+                return;
+            root.turn = AssistantConversation.reduceTurn(root.turn, {
+                type: "asked",
+                id: id
+            });
+            root.send(resent);
+            root.nextId += 1;
+            return;
+        }
         const message = AssistantConfirm.confirmMessage(root.pending);
         root.cancelConfirm();
         if (message === null || !socket.connected || root.view.status === "answering")
@@ -146,6 +167,15 @@ Singleton {
     }
 
     function apply(event: var): void {
+        // Another client's model: ask to evict it for the question just refused.
+        if (event.type === "error" && event.code === "foreign_model_loaded") {
+            const last = root.conversation[root.conversation.length - 1];
+            root.pending = AssistantConfirm.reduceConfirm(root.pending, {
+                type: "evict",
+                error: event,
+                text: last && last.role === "user" ? last.text : ""
+            });
+        }
         root.view = AssistantState.reduce(root.view, event);
         root.conversation = AssistantConversation.reduceConversation(root.conversation, event);
         root.list = AssistantList.reduceList(root.list, event);

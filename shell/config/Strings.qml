@@ -67,6 +67,8 @@ Singleton {
     readonly property string assistantLoadingQwen: "cargando qwen3.6"
     readonly property string assistantQwenRefused: "qwen3.6 no cargó: %1"
     readonly property string assistantQwenFailed: "qwen3.6 falló: %1"
+    // %1 = the other client's model(s).
+    readonly property string assistantConfirmEvict: "¿sacar %1 para cargar qwen3.6? Enter confirma · Esc cancela"
     // Conversation list (Tab inside assistant mode).
     readonly property string assistantSearch: "buscar…"
     readonly property string assistantToday: "hoy"
