@@ -199,15 +199,21 @@ test("a refused or failed qwen3.6 keeps the service's reason to show", () => {
 });
 
 test("another client's model asks to evict it; Enter re-sends the question with evict, Esc drops it", () => {
+  const asked = requestMessage(
+    "r2",
+    "escribe un parser de argumentos en Python",
+    "code",
+    false,
+  );
   const pending = reduceConfirm(null, {
-    type: "evict",
+    type: "refused",
     error: example("error-foreign-model-loaded.json"),
-    text: "escribe un parser de argumentos en Python",
+    request: asked,
   });
   assert.deepEqual(pending, {
     kind: "evict",
     models: "gpt-oss:20b",
-    text: "escribe un parser de argumentos en Python",
+    request: asked,
   });
   assert.deepEqual(
     confirmMessage(pending, "r3"),
