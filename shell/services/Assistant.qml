@@ -178,8 +178,8 @@ Singleton {
     function apply(event: var): void {
         if (event.type === "asked")
             root.asked = AssistantConversation.requestMessage(event.id, event.text, root.mode, false);
-        // A game or another client's model: ask before going on with the question.
-        if (event.type === "error" && (event.code === "game_running" || event.code === "foreign_model_loaded")) {
+        // A game, the battery or another client's model: ask before going on with the question.
+        if (event.type === "error" && (event.code === "game_running" || event.code === "on_battery" || event.code === "foreign_model_loaded")) {
             root.pending = AssistantConfirm.reduceConfirm(root.pending, {
                 type: "refused",
                 error: event,
