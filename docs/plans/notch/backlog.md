@@ -81,7 +81,7 @@
 69. [x] 77fcb13 As a user, I want to delete a conversation with Del and clear everything with "/clear", each after a confirmation, so that I control what the assistant keeps (cross-repo: npu-assistant story 24, protocol v4). Requires: #68
 76. [x] 9f03689 As a developer, I want the control center keyboard probe (tests/qml/controlcenter-keyboard.mjs) to pass again so that `make check` is green; it fails on main (22d4149) since at least 2026-12-19, expecting "Tab focus, Space activation and Escape close".
 77. [x] 2a4ab98 As a developer, I want the control center NPU summary probe (tests/qml/controlcenter-npu-summary.mjs) to pass again so that `make check` is green; it fails every run on main (dd95a99) with "NPU detail leaked into summary: 45%", hidden until #76 since `make check` stopped earlier.
-78. [~] As the owner, I want /code and /npu to switch the assistant's mode, and to see the mode, the qwen3.6 loading notice, a refusal's reason and the eviction question, so that coding mode is usable from the notch (cross-repo: npu-assistant story 34, protocol v8; story file in the npu-assistant plan, docs/plans/assistant-v2/stories/34-notch-coding-mode.md). Requires: #69
+78. [x] c83c23f As the owner, I want /code and /npu to switch the assistant's mode, and to see the mode, the qwen3.6 loading notice, a refusal's reason and the eviction question, so that coding mode is usable from the notch (cross-repo: npu-assistant story 34, protocol v8; story file in the npu-assistant plan, docs/plans/assistant-v2/stories/34-notch-coding-mode.md). Requires: #69
 
 ## Wallpaper work status
 
