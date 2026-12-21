@@ -16,7 +16,10 @@ import {
   reduceTurn,
   requestMessage,
 } from "../shell/logic/assistantConversation.mjs";
-import { confirmMessage } from "../shell/logic/assistantConfirm.mjs";
+import {
+  confirmMessage,
+  reduceConfirm,
+} from "../shell/logic/assistantConfirm.mjs";
 import {
   initialList,
   reduceList,
@@ -164,4 +167,22 @@ test("a refused or failed qwen3.6 keeps the service's reason to show", () => {
     reduce(initialView(), example("error-big-model-failed.json")).detail,
     "<urlopen error [Errno 111] Connection refused>",
   );
+});
+
+test("another client's model asks to evict it; Enter re-sends the question with evict, Esc drops it", () => {
+  const pending = reduceConfirm(null, {
+    type: "evict",
+    error: example("error-foreign-model-loaded.json"),
+    text: "escribe un parser de argumentos en Python",
+  });
+  assert.deepEqual(pending, {
+    kind: "evict",
+    models: "gpt-oss:20b",
+    text: "escribe un parser de argumentos en Python",
+  });
+  assert.deepEqual(
+    confirmMessage(pending, "r3"),
+    example("request-code-evict.json"),
+  );
+  assert.equal(reduceConfirm(pending, { type: "cancel" }), null);
 });
