@@ -1,9 +1,9 @@
 // Assistant mode: reduces the npu-assistant service's socket messages
-// (protocol v5, see the service's tests/contract) to what the mode shows.
+// (protocol v8, see the service's tests/contract) to what the mode shows.
 // Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
 
 // The npu-assistant protocol version this client speaks.
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 
 export function initialView() {
   return { status: "idle", answer: "", device: "", firstToken: "" };
@@ -23,6 +23,9 @@ const ERROR_STATUS = {
   reloading: "reloading",
   too_long: "too_long",
   starting: "starting",
+  big_model_refused: "big_model_refused",
+  big_model_failed: "big_model_failed",
+  foreign_model_loaded: "evict",
 };
 
 export function reduce(view, event) {
