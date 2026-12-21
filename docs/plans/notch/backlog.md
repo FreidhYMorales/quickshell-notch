@@ -81,6 +81,7 @@
 69. [x] 77fcb13 As a user, I want to delete a conversation with Del and clear everything with "/clear", each after a confirmation, so that I control what the assistant keeps (cross-repo: npu-assistant story 24, protocol v4). Requires: #68
 76. [x] 9f03689 As a developer, I want the control center keyboard probe (tests/qml/controlcenter-keyboard.mjs) to pass again so that `make check` is green; it fails on main (22d4149) since at least 2026-12-19, expecting "Tab focus, Space activation and Escape close".
 77. [x] 2a4ab98 As a developer, I want the control center NPU summary probe (tests/qml/controlcenter-npu-summary.mjs) to pass again so that `make check` is green; it fails every run on main (dd95a99) with "NPU detail leaked into summary: 45%", hidden until #76 since `make check` stopped earlier.
+78. [~] As the owner, I want /code and /npu to switch the assistant's mode, and to see the mode, the qwen3.6 loading notice, a refusal's reason and the eviction question, so that coding mode is usable from the notch (cross-repo: npu-assistant story 34, protocol v8; story file in the npu-assistant plan, docs/plans/assistant-v2/stories/34-notch-coding-mode.md). Requires: #69
 
 ## Wallpaper work status
 
@@ -92,4 +93,3 @@
 - The glow stories (#39, #44, #45, #49) were dropped: the glow did not read well on screen. New visual-feedback ideas go through `/flow:idea` as fresh stories.
 - #35-#39 cover plan SHOULD items that had no backlog entry: the screensaver, security and webapp command views (plan line 335), the calendar month view (line 337) and the notification glow pulse (line 338).
 - #41 comes from a question after #28 shipped: on the host one dry-run takes ~130 ms, the nine in series ~1.1 s and unbounded ~0.18 s at ~5.7 cores, so a disk cache plus a prefetch when the launcher opens (and three dry-runs at a time) removes most of the wait.
-78. [~] As the owner, I want /code and /npu to switch the assistant's mode, and to see the mode, the qwen3.6 loading notice, a refusal's reason and the eviction question, so that coding mode is usable from the notch (cross-repo: npu-assistant story 34, protocol v8; story file in the npu-assistant plan, docs/plans/assistant-v2/stories/34-notch-coding-mode.md). Requires: #69
