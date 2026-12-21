@@ -170,3 +170,9 @@ test("a cancelled answer also applies a new conversation asked for meanwhile", (
   assert.equal(turn.clear, true);
   assert.equal(cancelMessage(turn), null);
 });
+
+test("/code and /npu typed as the whole question switch the mode", () => {
+  assert.equal(commandFor("/code"), "code");
+  assert.equal(commandFor(" /npu "), "npu");
+  assert.equal(commandFor("/code algo"), null);
+});

@@ -14,6 +14,7 @@ import {
   initialTurn,
   reduceConversation,
   reduceTurn,
+  requestMessage,
 } from "../shell/logic/assistantConversation.mjs";
 import { confirmMessage } from "../shell/logic/assistantConfirm.mjs";
 import {
@@ -127,4 +128,29 @@ test("Esc with a question in flight sends what the cancel example shows, and not
     first_token_ms: 400,
   });
   assert.equal(cancelMessage(turn), null);
+});
+
+test("a question sends what the request examples show, in each mode", () => {
+  assert.deepEqual(
+    requestMessage("r1", "¿qué es un rebase interactivo?", "npu", false),
+    example("request.json"),
+  );
+  assert.deepEqual(
+    requestMessage(
+      "r2",
+      "escribe un parser de argumentos en Python",
+      "code",
+      false,
+    ),
+    example("request-code.json"),
+  );
+  assert.deepEqual(
+    requestMessage(
+      "r3",
+      "escribe un parser de argumentos en Python",
+      "code",
+      true,
+    ),
+    example("request-code-evict.json"),
+  );
 });
