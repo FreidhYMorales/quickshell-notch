@@ -154,3 +154,14 @@ test("a question sends what the request examples show, in each mode", () => {
     example("request-code-evict.json"),
   );
 });
+
+test("a refused or failed qwen3.6 keeps the service's reason to show", () => {
+  assert.equal(
+    reduce(initialView(), example("error-big-model-refused.json")).detail,
+    "not enough memory: 12.0 GB available, 19.5 GB needed",
+  );
+  assert.equal(
+    reduce(initialView(), example("error-big-model-failed.json")).detail,
+    "<urlopen error [Errno 111] Connection refused>",
+  );
+});
