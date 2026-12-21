@@ -245,7 +245,7 @@ Item {
             objectName: "assistant-confirm"
             width: parent.width
             visible: Assistant.pending !== null
-            text: Assistant.pending === null ? "" : Assistant.pending.kind === "clear" ? Strings.assistantConfirmClear : Assistant.pending.kind === "evict" ? Strings.assistantConfirmEvict.arg(Assistant.pending.models) : Strings.assistantConfirmDelete.arg(Assistant.pending.title)
+            text: Assistant.pending === null ? "" : Assistant.pending.kind === "clear" ? Strings.assistantConfirmClear : Assistant.pending.kind === "evict" ? Strings.assistantConfirmEvict.arg(Assistant.pending.models) : Assistant.pending.kind === "game" ? Strings.assistantConfirmGame : Strings.assistantConfirmDelete.arg(Assistant.pending.title)
             wrapMode: Text.Wrap
             color: root.scheme.primary
             font.family: Fonts.family
