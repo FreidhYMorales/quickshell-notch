@@ -1,0 +1,9 @@
+{
+  "type": "request",
+  "id": "r4",
+  "text": "¿qué es un rebase interactivo?",
+  "mode": "npu",
+  "evict": false,
+  "anyway": true,
+  "battery_ok": false
+}

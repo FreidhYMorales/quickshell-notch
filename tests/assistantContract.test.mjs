@@ -39,6 +39,8 @@ const EXPECTED_STATUS = {
   "error-big-model-failed.json": "big_model_failed",
   "error-big-model-refused.json": "big_model_refused",
   "error-foreign-model-loaded.json": "evict",
+  "error-game-running.json": "game",
+  "error-on-battery.json": "battery",
   "error-protocol-mismatch.json": "mismatch",
   "error-reloading.json": "reloading",
   "error-too-long.json": "too_long",
@@ -49,6 +51,8 @@ const EXPECTED_STATUS = {
   "request.json": "idle",
   "request-code.json": "idle",
   "request-code-evict.json": "idle",
+  "request-anyway.json": "idle",
+  "request-code-battery-ok.json": "idle",
   "resume.json": "idle",
   "state.json": "starting",
   "state-loading-qwen.json": "loading_qwen",
@@ -65,7 +69,7 @@ test("every contract example has an expected status", () => {
 
 test("each contract example reduces to its expected status", () => {
   const names = Object.keys(EXPECTED_STATUS);
-  assert.equal(names.length, 25);
+  assert.equal(names.length, 29);
   for (const name of names) {
     const event = JSON.parse(readFileSync(new URL(name, DIR), "utf8"));
     assert.equal(
@@ -81,7 +85,7 @@ function example(name) {
 }
 
 test("the client speaks the protocol version of the contract examples", () => {
-  assert.equal(PROTOCOL_VERSION, 8);
+  assert.equal(PROTOCOL_VERSION, 9);
   assert.equal(example("hello.json").protocol_version, PROTOCOL_VERSION);
 });
 
@@ -155,6 +159,31 @@ test("a question sends what the request examples show, in each mode", () => {
       true,
     ),
     example("request-code-evict.json"),
+  );
+});
+
+test("an agreed game or battery question sends what its request example shows", () => {
+  assert.deepEqual(
+    requestMessage(
+      "r4",
+      "¿qué es un rebase interactivo?",
+      "npu",
+      false,
+      true,
+      false,
+    ),
+    example("request-anyway.json"),
+  );
+  assert.deepEqual(
+    requestMessage(
+      "r5",
+      "escribe un parser de argumentos en Python",
+      "code",
+      false,
+      false,
+      true,
+    ),
+    example("request-code-battery-ok.json"),
   );
 });
 
