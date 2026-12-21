@@ -9,6 +9,20 @@ export function initialView() {
   return { status: "idle", answer: "", device: "", firstToken: "" };
 }
 
+// The statuses that take a new question: after a refusal (too long, or a
+// refused or failed qwen3.6) the next one can be asked at once.
+const ASKABLE = [
+  "idle",
+  "done",
+  "too_long",
+  "big_model_refused",
+  "big_model_failed",
+];
+
+export function canAskIn(status) {
+  return ASKABLE.indexOf(status) !== -1;
+}
+
 export function firstTokenLabel(ms) {
   return (ms / 1000).toFixed(1) + " s";
 }
