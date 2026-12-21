@@ -3,7 +3,7 @@
 // Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
 
 // The npu-assistant protocol version this client speaks.
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 
 export function initialView() {
   return { status: "idle", answer: "", device: "", firstToken: "" };
@@ -40,6 +40,8 @@ const ERROR_STATUS = {
   big_model_refused: "big_model_refused",
   big_model_failed: "big_model_failed",
   foreign_model_loaded: "evict",
+  game_running: "game",
+  on_battery: "battery",
 };
 
 export function reduce(view, event) {

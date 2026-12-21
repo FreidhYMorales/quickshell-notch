@@ -16,9 +16,24 @@ export function commandFor(text) {
 }
 
 // The request a question sends: mode "npu" (Gemma) or "code" (qwen3.6); evict
-// says the owner agreed to unload another client's model (protocol v8).
-export function requestMessage(id, text, mode, evict) {
-  return { type: "request", id: id, text: text, mode: mode, evict: evict };
+// says the owner agreed to unload another client's model (protocol v8); anyway\n// to answer during a game and battery_ok to load on battery (protocol v9).
+export function requestMessage(
+  id,
+  text,
+  mode,
+  evict,
+  anyway = false,
+  battery_ok = false,
+) {
+  return {
+    type: "request",
+    id: id,
+    text: text,
+    mode: mode,
+    evict: evict,
+    anyway: anyway,
+    battery_ok: battery_ok,
+  };
 }
 
 export function reduceConversation(messages, event) {
