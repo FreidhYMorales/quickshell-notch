@@ -139,13 +139,14 @@ Singleton {
             const id = "q" + root.nextId;
             const resent = AssistantConfirm.confirmMessage(root.pending, id);
             root.pending = null;
+            // The question now in flight: a next refusal re-sends it with these OKs.
+            root.asked = resent;
             if (!socket.connected)
                 return;
             root.turn = AssistantConversation.reduceTurn(root.turn, {
                 type: "asked",
                 id: id
             });
-            root.asked = resent;
             root.send(resent);
             root.nextId += 1;
             return;
