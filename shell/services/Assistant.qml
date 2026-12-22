@@ -24,6 +24,8 @@ Singleton {
     property var turn: AssistantConversation.initialTurn()
     property var list: AssistantList.initialList()
     property var pending: null
+    // The last question sent, as sent: a refusal that asks first re-sends it.
+    property var asked: null
     property int nextId: 1
     // "npu" (Gemma) or "code" (qwen3.6): set by "/npu" and "/code", off on every start.
     property string mode: "npu"
@@ -52,7 +54,7 @@ Singleton {
             id: id,
             text: text.trim()
         });
-        root.send(AssistantConversation.requestMessage(id, text.trim(), root.mode, false));
+        root.send(root.asked);
         root.nextId += 1;
     }
 
@@ -112,25 +114,33 @@ Singleton {
             });
     }
 
-    // Esc on the eviction question also drops the question it was asked for.
+    // Whether the pending confirmation asks about a question the service refused
+    // (a game, the battery or another client's model), not a delete or a clear.
+    function asksAgain(): bool {
+        return root.pending !== null && root.pending.kind !== "delete" && root.pending.kind !== "clear";
+    }
+
+    // Esc on a question the service refused also drops that question.
     function cancelConfirm(): void {
-        const evict = root.pending !== null && root.pending.kind === "evict";
+        const refused = root.asksAgain();
         root.pending = AssistantConfirm.reduceConfirm(root.pending, {
             type: "cancel"
         });
-        if (evict)
+        if (refused)
             root.apply({
                 type: "cancelled"
             });
     }
 
     // Enter on the confirmation: send it, then list again with `filterText`.
-    // An agreed eviction re-sends the question, which stays on screen, as a new request.
+    // An agreed refusal re-sends the question, which stays on screen, as a new request.
     function confirm(filterText: string): void {
-        if (root.pending !== null && root.pending.kind === "evict") {
+        if (root.asksAgain()) {
             const id = "q" + root.nextId;
             const resent = AssistantConfirm.confirmMessage(root.pending, id);
             root.pending = null;
+            // The question now in flight: a next refusal re-sends it with these OKs.
+            root.asked = resent;
             if (!socket.connected)
                 return;
             root.turn = AssistantConversation.reduceTurn(root.turn, {
@@ -167,13 +177,14 @@ Singleton {
     }
 
     function apply(event: var): void {
-        // Another client's model: ask to evict it for the question just refused.
-        if (event.type === "error" && event.code === "foreign_model_loaded") {
-            const last = root.conversation[root.conversation.length - 1];
+        if (event.type === "asked")
+            root.asked = AssistantConversation.requestMessage(event.id, event.text, root.mode, false);
+        // A game, the battery or another client's model: ask before going on with the question.
+        if (event.type === "error" && (event.code === "game_running" || event.code === "on_battery" || event.code === "foreign_model_loaded")) {
             root.pending = AssistantConfirm.reduceConfirm(root.pending, {
-                type: "evict",
+                type: "refused",
                 error: event,
-                text: last && last.role === "user" ? last.text : ""
+                request: root.asked
             });
         }
         root.view = AssistantState.reduce(root.view, event);

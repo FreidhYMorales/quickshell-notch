@@ -3,5 +3,7 @@
   "id": "r1",
   "text": "¿qué es un rebase interactivo?",
   "mode": "npu",
-  "evict": false
+  "evict": false,
+  "anyway": false,
+  "battery_ok": false
 }

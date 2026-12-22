@@ -69,6 +69,8 @@ Singleton {
     readonly property string assistantQwenFailed: "qwen3.6 falló: %1"
     // %1 = the other client's model(s).
     readonly property string assistantConfirmEvict: "¿sacar %1 para cargar qwen3.6? Enter confirma · Esc cancela"
+    readonly property string assistantConfirmGame: "estás jugando: ¿responder igual? Enter sigue · Esc descarta"
+    readonly property string assistantConfirmBattery: "¿cargar qwen3.6 con batería? Enter sigue · Esc descarta"
     // Conversation list (Tab inside assistant mode).
     readonly property string assistantSearch: "buscar…"
     readonly property string assistantToday: "hoy"

@@ -114,7 +114,7 @@ ShellRoot {
                 return root.fail("confirm line is " + JSON.stringify(root.confirmText()));
 
             const pending = root.assistant.service.pending;
-            if (!pending || pending.kind !== "evict" || pending.text !== root.question)
+            if (!pending || pending.kind !== "evict" || pending.request.text !== root.question)
                 return root.fail("pending is " + JSON.stringify(pending));
 
             root.assistant.service.cancelConfirm();
