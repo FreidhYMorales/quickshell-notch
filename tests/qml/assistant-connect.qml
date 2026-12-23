@@ -56,6 +56,10 @@ ShellRoot {
 
             if (root.services === null) {
                 root.services = Qt.createQmlObject('import QtQuick; import "' + Quickshell.env("NOTCH_SERVICES_URL") + '" as S; QtObject { property var assistant: S.Assistant }', root);
+                // Reading the singleton creates it, and with it the client's socket.
+                if (root.services.assistant.protocolVersion !== 14)
+                    return root.fail("client speaks " + root.services.assistant.protocolVersion);
+
                 return;
             }
             if (root.dropped === 0 && root.received.length >= 2) {
