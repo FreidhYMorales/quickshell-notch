@@ -75,13 +75,17 @@ export function reduce(view, event) {
     const answer = view.status === "answering"
       ? view.answer + event.text
       : event.text;
-    return withChanges(view, { status: "answering", answer: answer });
+    // A new answer starts with no without-memory notice; done says again.
+    const changes = { status: "answering", answer: answer };
+    if (view.status !== "answering") changes.withoutMemory = false;
+    return withChanges(view, changes);
   }
   if (event.type === "done") {
     return withChanges(view, {
       status: "done",
       device: event.device,
       firstToken: firstTokenLabel(event.first_token_ms),
+      withoutMemory: event.without_memory === true,
     });
   }
   return view;
