@@ -235,7 +235,8 @@ Singleton {
     Socket {
         id: socket
 
-        path: Quickshell.env("XDG_RUNTIME_DIR") + "/npu-assistant.sock"
+        // NOTCH_ASSISTANT_SOCKET points probes at a stand-in server, never the real service.
+        path: Quickshell.env("NOTCH_ASSISTANT_SOCKET") || Quickshell.env("XDG_RUNTIME_DIR") + "/npu-assistant.sock"
         connected: !Flags.smoke
         onConnectionStateChanged: {
             if (connected)
