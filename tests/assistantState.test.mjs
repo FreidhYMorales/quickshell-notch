@@ -134,3 +134,24 @@ test("a question can be asked again after qwen3.6 is refused or fails, not while
     assert.equal(canAskIn(status), false, status);
   }
 });
+
+const done = (withoutMemory) => ({
+  type: "done",
+  id: "r1",
+  device: "NPU",
+  first_token_ms: 440,
+  without_memory: withoutMemory,
+});
+
+test("an answer given without memories marks the view, and the next answer clears it", () => {
+  const answered = [{ type: "token", id: "r1", text: "Hola." }];
+  assert.equal(replay(answered.concat([done(true)])).withoutMemory, true);
+  assert.equal(replay(answered.concat([done(false)])).withoutMemory, false);
+  const older = { type: "done", id: "r1", device: "NPU", first_token_ms: 440 };
+  assert.equal(replay(answered.concat([older])).withoutMemory, false);
+  const next = { type: "token", id: "r2", text: "Otra." };
+  assert.equal(
+    replay(answered.concat([done(true), next])).withoutMemory,
+    false,
+  );
+});
