@@ -253,6 +253,17 @@ Item {
         }
 
         Text {
+            objectName: "assistant-without-memory"
+            width: parent.width
+            visible: root.view.withoutMemory === true
+            text: Strings.assistantWithoutMemory
+            wrapMode: Text.Wrap
+            color: root.scheme.muted
+            font.family: Fonts.family
+            font.pixelSize: Fonts.launcherItem
+        }
+
+        Text {
             objectName: "assistant-status"
             width: parent.width
             visible: root.statusLine !== ""
