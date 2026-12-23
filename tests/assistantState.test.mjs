@@ -42,6 +42,7 @@ test("tokens build the answer and done shows the device and the first token time
       answer: "Reescribe commits",
       device: "NPU",
       firstToken: "0.4 s",
+      withoutMemory: false,
     },
   );
 });
