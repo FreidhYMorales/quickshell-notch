@@ -4,6 +4,7 @@ import {
   canAskIn,
   firstTokenLabel,
   initialView,
+  presenceMessage,
   reduce,
 } from "../shell/logic/assistantState.mjs";
 
@@ -155,4 +156,17 @@ test("an answer given without memories marks the view, and the next answer clear
     replay(answered.concat([done(true), next])).withoutMemory,
     false,
   );
+});
+
+test("the presence message says whether the session is locked and the owner idle", () => {
+  assert.deepEqual(presenceMessage(true, false), {
+    type: "presence",
+    locked: true,
+    idle: false,
+  });
+  assert.deepEqual(presenceMessage(false, true), {
+    type: "presence",
+    locked: false,
+    idle: true,
+  });
 });
