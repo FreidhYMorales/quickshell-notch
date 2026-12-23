@@ -87,4 +87,6 @@ Singleton {
     readonly property int pixelShift: 180000
     // Pause before the assistant client retries the npu-assistant socket.
     readonly property int assistantReconnect: 2000
+    // Seconds idle before the assistant tells the service the owner is away (with the lock).
+    readonly property int assistantAway: 300
 }

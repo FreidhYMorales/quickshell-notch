@@ -62,6 +62,7 @@ Singleton {
     readonly property string assistantDown: "servicio caído · reintentando"
     readonly property string assistantMismatch: "actualizá el asistente"
     readonly property string assistantMeta: "%1 · primer token %2"
+    readonly property string assistantWithoutMemory: "respondiendo sin memoria"
     // Coding mode (qwen3.6); %1 = the service's reason, as it sends it.
     readonly property string assistantCodeMode: "modo código"
     readonly property string assistantLoadingQwen: "cargando qwen3.6"

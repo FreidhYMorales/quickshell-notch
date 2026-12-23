@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import "../config"
 import "../logic/assistantState.mjs" as AssistantState
 import "../logic/assistantConversation.mjs" as AssistantConversation
@@ -19,6 +20,15 @@ Singleton {
     id: root
 
     readonly property int protocolVersion: AssistantState.PROTOCOL_VERSION
+    // Idle 5 min, the service's "away" together with the lock (writable for probes).
+    property bool idle: awayIdle.isIdle
+    // Where the owner stands, told to the service after hello and on every change.
+    readonly property var presence: AssistantState.presenceMessage(Session.locked, root.idle)
+
+    // Each message on its way to the service; written only while connected.
+    signal sending(var message)
+
+    onPresenceChanged: root.send(root.presence)
     property var view: AssistantState.initialView()
     property var conversation: []
     property var turn: AssistantConversation.initialTurn()
@@ -172,8 +182,21 @@ Singleton {
     }
 
     function send(message: var): void {
+        root.sending(message);
+        if (!socket.connected)
+            return;
+
         socket.write(JSON.stringify(message) + "\n");
         socket.flush();
+    }
+
+    // The first messages of a connection: hello, then where the owner stands.
+    function greet(): void {
+        root.send({
+            type: "hello",
+            protocol_version: root.protocolVersion
+        });
+        root.send(root.presence);
     }
 
     function apply(event: var): void {
@@ -212,14 +235,12 @@ Singleton {
     Socket {
         id: socket
 
-        path: Quickshell.env("XDG_RUNTIME_DIR") + "/npu-assistant.sock"
+        // NOTCH_ASSISTANT_SOCKET points probes at a stand-in server, never the real service.
+        path: Quickshell.env("NOTCH_ASSISTANT_SOCKET") || Quickshell.env("XDG_RUNTIME_DIR") + "/npu-assistant.sock"
         connected: !Flags.smoke
         onConnectionStateChanged: {
             if (connected)
-                root.send({
-                    type: "hello",
-                    protocol_version: root.protocolVersion
-                });
+                root.greet();
             else
                 root.lost();
         }
@@ -234,6 +255,16 @@ Singleton {
                 }
             }
         }
+    }
+
+    // Like the idle chain's watchers: off in smoke runs, and an inhibitor (caffeine,
+    // a video) keeps the owner present.
+    IdleMonitor {
+        id: awayIdle
+
+        enabled: !Flags.smoke
+        timeout: Timings.assistantAway
+        respectInhibitors: true
     }
 
     Timer {

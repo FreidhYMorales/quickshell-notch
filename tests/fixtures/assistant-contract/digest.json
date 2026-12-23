@@ -1,0 +1,32 @@
+{
+  "type": "digest",
+  "runs": [
+    {
+      "started_at": 1766400000.0,
+      "outcome": "running",
+      "promoted": [],
+      "discarded": 0
+    },
+    {
+      "started_at": 1766390000.0,
+      "outcome": "aborted",
+      "promoted": [{ "title": "Usa Hyprland", "topic": "context/desktop" }],
+      "discarded": 2
+    },
+    {
+      "started_at": 1766300000.0,
+      "outcome": "finished",
+      "promoted": [
+        {
+          "title": "Prefiere respuestas cortas",
+          "topic": "preference/short-answers"
+        },
+        {
+          "title": "Entrega el informe el viernes",
+          "topic": "pending/report-friday"
+        }
+      ],
+      "discarded": 12
+    }
+  ]
+}

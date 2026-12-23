@@ -1,9 +1,15 @@
 // Assistant mode: reduces the npu-assistant service's socket messages
-// (protocol v8, see the service's tests/contract) to what the mode shows.
+// (protocol v14, see the service's tests/contract) to what the mode shows.
 // Pure: no Quickshell/Qt imports. Runs on V4, so no object spread.
 
 // The npu-assistant protocol version this client speaks.
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 14;
+
+// Tells the service whether the session is locked and the owner idle 5 min:
+// both together mean away, when the service may consolidate on its own.
+export function presenceMessage(locked, idle) {
+  return { type: "presence", locked: locked, idle: idle };
+}
 
 export function initialView() {
   return { status: "idle", answer: "", device: "", firstToken: "" };
@@ -69,13 +75,17 @@ export function reduce(view, event) {
     const answer = view.status === "answering"
       ? view.answer + event.text
       : event.text;
-    return withChanges(view, { status: "answering", answer: answer });
+    // A new answer starts with no without-memory notice; done says again.
+    const changes = { status: "answering", answer: answer };
+    if (view.status !== "answering") changes.withoutMemory = false;
+    return withChanges(view, changes);
   }
   if (event.type === "done") {
     return withChanges(view, {
       status: "done",
       device: event.device,
       firstToken: firstTokenLabel(event.first_token_ms),
+      withoutMemory: event.without_memory === true,
     });
   }
   return view;

@@ -1,4 +1,4 @@
-// Replays the npu-assistant service's contract examples (protocol v8).
+// Replays the npu-assistant service's contract examples (protocol v14).
 // The fixtures are copies of npu-assistant's tests/contract/*.json: when the
 // service bumps PROTOCOL_VERSION, copy them again and update the expectations.
 import { test } from "node:test";
@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import {
   initialView,
+  presenceMessage,
   PROTOCOL_VERSION,
   reduce,
 } from "../shell/logic/assistantState.mjs";
@@ -32,9 +33,18 @@ const EXPECTED_STATUS = {
   "cancel.json": "idle",
   "cancelled.json": "idle",
   "clear_history.json": "idle",
+  // Consolidation and the digest are shown by later stories: nothing changes yet.
+  "consolidate.json": "idle",
+  "consolidate-evict-battery-ok.json": "idle",
+  "consolidated.json": "idle",
+  "digest.json": "idle",
+  "error-memory-unavailable.json": "idle",
+  "error-nothing-to-consolidate.json": "idle",
+  "get_digest.json": "idle",
   "conversations.json": "idle",
   "delete_conversation.json": "idle",
   "done.json": "done",
+  "done-without-memory.json": "done",
   "error.json": "starting",
   "error-big-model-failed.json": "big_model_failed",
   "error-big-model-refused.json": "big_model_refused",
@@ -48,6 +58,7 @@ const EXPECTED_STATUS = {
   "history.json": "idle",
   "list_conversations.json": "idle",
   "new_conversation.json": "idle",
+  "presence.json": "idle",
   "request.json": "idle",
   "request-code.json": "idle",
   "request-code-evict.json": "idle",
@@ -69,7 +80,7 @@ test("every contract example has an expected status", () => {
 
 test("each contract example reduces to its expected status", () => {
   const names = Object.keys(EXPECTED_STATUS);
-  assert.equal(names.length, 29);
+  assert.equal(names.length, 38);
   for (const name of names) {
     const event = JSON.parse(readFileSync(new URL(name, DIR), "utf8"));
     assert.equal(
@@ -85,8 +96,12 @@ function example(name) {
 }
 
 test("the client speaks the protocol version of the contract examples", () => {
-  assert.equal(PROTOCOL_VERSION, 9);
+  assert.equal(PROTOCOL_VERSION, 14);
   assert.equal(example("hello.json").protocol_version, PROTOCOL_VERSION);
+});
+
+test("the presence example is the message the notch sends when I am away", () => {
+  assert.deepEqual(presenceMessage(true, true), example("presence.json"));
 });
 
 test("the history example fills the conversation and new_conversation empties it", () => {

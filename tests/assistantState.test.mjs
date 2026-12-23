@@ -4,6 +4,7 @@ import {
   canAskIn,
   firstTokenLabel,
   initialView,
+  presenceMessage,
   reduce,
 } from "../shell/logic/assistantState.mjs";
 
@@ -42,6 +43,7 @@ test("tokens build the answer and done shows the device and the first token time
       answer: "Reescribe commits",
       device: "NPU",
       firstToken: "0.4 s",
+      withoutMemory: false,
     },
   );
 });
@@ -133,4 +135,38 @@ test("a question can be asked again after qwen3.6 is refused or fails, not while
   ) {
     assert.equal(canAskIn(status), false, status);
   }
+});
+
+const done = (withoutMemory) => ({
+  type: "done",
+  id: "r1",
+  device: "NPU",
+  first_token_ms: 440,
+  without_memory: withoutMemory,
+});
+
+test("an answer given without memories marks the view, and the next answer clears it", () => {
+  const answered = [{ type: "token", id: "r1", text: "Hola." }];
+  assert.equal(replay(answered.concat([done(true)])).withoutMemory, true);
+  assert.equal(replay(answered.concat([done(false)])).withoutMemory, false);
+  const older = { type: "done", id: "r1", device: "NPU", first_token_ms: 440 };
+  assert.equal(replay(answered.concat([older])).withoutMemory, false);
+  const next = { type: "token", id: "r2", text: "Otra." };
+  assert.equal(
+    replay(answered.concat([done(true), next])).withoutMemory,
+    false,
+  );
+});
+
+test("the presence message says whether the session is locked and the owner idle", () => {
+  assert.deepEqual(presenceMessage(true, false), {
+    type: "presence",
+    locked: true,
+    idle: false,
+  });
+  assert.deepEqual(presenceMessage(false, true), {
+    type: "presence",
+    locked: false,
+    idle: true,
+  });
 });
