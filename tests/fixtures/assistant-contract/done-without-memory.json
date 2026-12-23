@@ -1,0 +1,7 @@
+{
+  "type": "done",
+  "id": "r2",
+  "device": "NPU",
+  "first_token_ms": 510,
+  "without_memory": true
+}
