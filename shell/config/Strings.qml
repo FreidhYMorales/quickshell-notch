@@ -69,6 +69,13 @@ Singleton {
     readonly property string assistantNothingToConsolidate: "nada para consolidar"
     readonly property string assistantMemoryUnavailable: "memoria no disponible"
     readonly property string assistantConsolidationCancelled: "consolidación cancelada"
+    // "/digest": a run's outcome, the line above the rows, and no runs yet.
+    readonly property string assistantRunRunning: "en curso"
+    readonly property string assistantRunAborted: "abortada"
+    readonly property string assistantRunFinished: "terminada"
+    readonly property string assistantDigestRunning: "consolidación en curso"
+    readonly property string assistantDigestAborted: "la última consolidación se abortó"
+    readonly property string assistantDigestNone: "todavía no hay consolidaciones"
     // Coding mode (qwen3.6); %1 = the service's reason, as it sends it.
     readonly property string assistantCodeMode: "modo código"
     readonly property string assistantLoadingQwen: "cargando qwen3.6"

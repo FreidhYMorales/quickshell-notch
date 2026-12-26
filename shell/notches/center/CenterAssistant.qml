@@ -5,6 +5,7 @@ import "../../config"
 import "../../services"
 import "../../logic/assistantList.mjs" as AssistantList
 import "../../logic/assistantConfirm.mjs" as AssistantConfirm
+import "../../logic/assistantDigest.mjs" as AssistantDigest
 
 // Assistant sub-view of the launcher: a question field over the conversation
 // (earlier messages and the answer the npu-assistant service streams), and one
@@ -34,6 +35,23 @@ Item {
             return Strings.assistantNoResults;
         }
         return "";
+    }
+
+    readonly property bool digestOpen: Assistant.digest !== null
+
+    // Esc: the open digest first, then a confirmation, the answer in flight, the
+    // list, and last the launcher.
+    function pressEscape(): void {
+        if (root.digestOpen)
+            Assistant.closeDigest();
+        else if (Assistant.pending !== null)
+            Assistant.cancelConfirm();
+        else if (Assistant.cancel())
+            return;
+        else if (root.listing)
+            root.showList(false);
+        else
+            root.back();
     }
 
     function showList(on: bool): void {
@@ -158,16 +176,7 @@ Item {
                 }
                 onTextChanged: if (root.listing)
                     Assistant.listConversations(text)
-                Keys.onEscapePressed: {
-                    if (Assistant.pending !== null)
-                        Assistant.cancelConfirm();
-                    else if (Assistant.cancel())
-                        return;
-                    else if (root.listing)
-                        root.showList(false);
-                    else
-                        root.back();
-                }
+                Keys.onEscapePressed: root.pressEscape()
                 Keys.onDeletePressed: if (root.listing && question.text === "")
                     Assistant.askDelete()
                 Keys.onTabPressed: {
@@ -201,7 +210,7 @@ Item {
         // The conversation's last messages, the streamed answer included:
         // questions in the muted colour, answers in the text colour.
         Repeater {
-            model: root.listing ? [] : Assistant.conversation.slice(-Limits.assistantVisibleMessages)
+            model: root.listing || root.digestOpen ? [] : Assistant.conversation.slice(-Limits.assistantVisibleMessages)
 
             Text {
                 required property var modelData
@@ -215,6 +224,46 @@ Item {
                 maximumLineCount: modelData.role === "user" ? Limits.assistantQuestionLines : undefined
                 elide: modelData.role === "user" ? Text.ElideRight : Text.ElideNone
                 color: modelData.role === "user" ? root.scheme.muted : root.scheme.onSurface
+                font.family: Fonts.family
+                font.pixelSize: Fonts.launcherItem
+            }
+        }
+
+        // The digest, in the conversation's place while open: the line about the
+        // newest run, then one row per run with its promoted titles under it.
+        Text {
+            objectName: "assistant-digest-status"
+            width: parent.width
+            visible: root.digestOpen && text !== ""
+            text: root.digestOpen ? AssistantDigest.digestStatus(Assistant.digest, {
+                runningNow: Strings.assistantDigestRunning,
+                lastAborted: Strings.assistantDigestAborted
+            }) : ""
+            wrapMode: Text.Wrap
+            color: root.scheme.primary
+            font.family: Fonts.family
+            font.pixelSize: Fonts.launcherItem
+        }
+
+        Repeater {
+            model: root.digestOpen ? AssistantDigest.digestRows(Assistant.digest, new Date(), {
+                today: Strings.assistantToday,
+                yesterday: Strings.assistantYesterday,
+                running: Strings.assistantRunRunning,
+                aborted: Strings.assistantRunAborted,
+                finished: Strings.assistantRunFinished,
+                counts: Strings.assistantConsolidated,
+                none: Strings.assistantDigestNone
+            }) : []
+
+            Text {
+                required property var modelData
+
+                objectName: "assistant-digest-row"
+                width: content.width
+                text: [modelData.heading].concat(modelData.titles.map(title => "  · " + title)).join("\n")
+                wrapMode: Text.Wrap
+                color: root.scheme.onSurface
                 font.family: Fonts.family
                 font.pixelSize: Fonts.launcherItem
             }
