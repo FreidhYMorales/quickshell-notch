@@ -4,7 +4,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { commandFor } from "../shell/logic/assistantConversation.mjs";
-import { digestRequest, digestRows } from "../shell/logic/assistantDigest.mjs";
+import {
+  digestRequest,
+  digestRows,
+  digestStatus,
+} from "../shell/logic/assistantDigest.mjs";
 
 const DIR = new URL("./fixtures/assistant-contract/", import.meta.url);
 
@@ -53,3 +57,27 @@ test("with no runs yet, one row says so", () => {
     { heading: "todavía no hay consolidaciones", titles: [] },
   ]);
 });
+
+const STATUS_WORDS = {
+  runningNow: "consolidación en curso",
+  lastAborted: "la última consolidación se abortó",
+};
+
+for (
+  const [name, outcomes, expected] of [
+    ["running", ["running", "aborted", "finished"], "consolidación en curso"],
+    ["aborted", ["aborted", "finished"], "la última consolidación se abortó"],
+    ["finished", ["finished", "aborted"], ""],
+    ["none", [], ""],
+  ]
+) {
+  test(`the top line follows the newest run: ${name}`, () => {
+    const runs = outcomes.map((outcome) => ({
+      started_at: 0,
+      outcome: outcome,
+      promoted: [],
+      discarded: 0,
+    }));
+    assert.equal(digestStatus(runs, STATUS_WORDS), expected);
+  });
+}
