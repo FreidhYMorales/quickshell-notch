@@ -165,6 +165,17 @@ Singleton {
             const id = "q" + root.nextId;
             const resent = AssistantConfirm.confirmMessage(root.pending, id);
             root.pending = null;
+            // A consolidation shows as running again; send() waits for the socket.
+            if (resent.type === "consolidate") {
+                root.apply({
+                    type: "consolidating",
+                    id: id,
+                    request: resent
+                });
+                root.send(resent);
+                root.nextId += 1;
+                return;
+            }
             // The question now in flight: a next refusal re-sends it with these OKs.
             root.asked = resent;
             if (!socket.connected)
@@ -218,8 +229,9 @@ Singleton {
     function apply(event: var): void {
         if (event.type === "asked")
             root.asked = AssistantConversation.requestMessage(event.id, event.text, root.mode, false);
+        // A re-sent consolidation keeps the OKs given so far.
         if (event.type === "consolidating")
-            root.asked = AssistantConversation.consolidateMessage(event.id);
+            root.asked = event.request ?? AssistantConversation.consolidateMessage(event.id);
         // A game, the battery or another client's model: ask before going on with the question.
         if (event.type === "error" && (event.code === "game_running" || event.code === "on_battery" || event.code === "foreign_model_loaded")) {
             root.pending = AssistantConfirm.reduceConfirm(root.pending, {
