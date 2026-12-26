@@ -43,3 +43,12 @@ export function digestRows(runs, now, words) {
     };
   });
 }
+
+// The line above the rows, from the newest run: words carries
+// { runningNow, lastAborted }; nothing when it finished or there is none.
+export function digestStatus(runs, words) {
+  if (runs.length === 0) return "";
+  if (runs[0].outcome === "running") return words.runningNow;
+  if (runs[0].outcome === "aborted") return words.lastAborted;
+  return "";
+}
