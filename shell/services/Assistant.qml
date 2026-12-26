@@ -56,6 +56,10 @@ Singleton {
             root.mode = command;
             return;
         }
+        if (command === "consolidate") {
+            root.consolidate();
+            return;
+        }
         if (!root.canAsk || text.trim() === "")
             return;
         const id = "q" + root.nextId;
@@ -63,6 +67,18 @@ Singleton {
             type: "asked",
             id: id,
             text: text.trim()
+        });
+        root.send(root.asked);
+        root.nextId += 1;
+    }
+
+    // "/consolidate": run consolidation now; its questions and Esc work as a question's.
+    function consolidate(): void {
+        if (!root.canAsk)
+            return;
+        root.apply({
+            type: "consolidating",
+            id: "c" + root.nextId
         });
         root.send(root.asked);
         root.nextId += 1;
@@ -202,6 +218,8 @@ Singleton {
     function apply(event: var): void {
         if (event.type === "asked")
             root.asked = AssistantConversation.requestMessage(event.id, event.text, root.mode, false);
+        if (event.type === "consolidating")
+            root.asked = AssistantConversation.consolidateMessage(event.id);
         // A game, the battery or another client's model: ask before going on with the question.
         if (event.type === "error" && (event.code === "game_running" || event.code === "on_battery" || event.code === "foreign_model_loaded")) {
             root.pending = AssistantConfirm.reduceConfirm(root.pending, {
