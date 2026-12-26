@@ -172,10 +172,10 @@ ShellRoot {
                 return root.fail("rows are " + JSON.stringify(rows));
             if (root.shown(root.target.content, "assistant-message", []).length !== 0)
                 return root.fail("the conversation shows beside the digest");
-            const view = root.withCallback(root.target.content, "escape");
+            const view = root.withCallback(root.target.content, "pressEscape");
             if (!view)
-                return root.fail("no escape on the assistant view");
-            view.escape();
+                return root.fail("no pressEscape on the assistant view");
+            view.pressEscape();
             closed.start();
         }
     }
