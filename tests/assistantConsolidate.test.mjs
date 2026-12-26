@@ -99,3 +99,12 @@ for (
     );
   });
 }
+
+test("a consolidation that ends leaves nothing in flight for Esc to cancel", () => {
+  const turn = reduceTurn(
+    reduceTurn(initialTurn(), { type: "consolidating", id: "c1" }),
+    fixture("consolidated.json"),
+  );
+  assert.equal(cancelMessage(turn), null);
+  assert.equal(turn.inFlight, false);
+});
