@@ -9,6 +9,7 @@ const COMMANDS = {
   "/clear": "clear",
   "/code": "code",
   "/npu": "npu",
+  "/consolidate": "consolidate",
 };
 
 export function commandFor(text) {
@@ -34,6 +35,12 @@ export function requestMessage(
     anyway: anyway,
     battery_ok: battery_ok,
   };
+}
+
+// "Run consolidation now" (protocol v14): evict and battery_ok are the owner's
+// OKs to the service's questions, as on a coding-mode request.
+export function consolidateMessage(id, evict = false, battery_ok = false) {
+  return { type: "consolidate", id: id, evict: evict, battery_ok: battery_ok };
 }
 
 export function reduceConversation(messages, event) {
@@ -75,17 +82,19 @@ function turnOf(inFlight, id, newPending, clear) {
 }
 
 export function reduceTurn(turn, event) {
-  if (event.type === "asked") {
+  if (event.type === "asked" || event.type === "consolidating") {
     return turnOf(true, event.id ?? null, turn.newPending, false);
   }
   if (event.type === "new_requested") {
     if (turn.inFlight) return turnOf(true, turn.id, true, false);
     return turnOf(false, null, false, true);
   }
-  // An answer ends with done, a cancel, an error or a lost connection.
+  // An answer ends with done, a cancel, an error or a lost connection; a
+  // consolidation also with consolidated.
   if (
     event.type === "done" || event.type === "cancelled" ||
-    event.type === "error" || event.type === "disconnected"
+    event.type === "error" || event.type === "disconnected" ||
+    event.type === "consolidated"
   ) {
     return turnOf(false, null, false, turn.newPending);
   }

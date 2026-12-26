@@ -63,6 +63,16 @@ Item {
             return Strings.assistantMismatch;
         case "done":
             return Strings.assistantMeta.arg(view.device).arg(view.firstToken);
+        case "consolidating":
+            return Strings.assistantConsolidating;
+        case "consolidated":
+            return Strings.assistantConsolidated.arg(view.promoted).arg(view.discarded);
+        case "nothing_to_consolidate":
+            return Strings.assistantNothingToConsolidate;
+        case "memory_unavailable":
+            return Strings.assistantMemoryUnavailable;
+        case "consolidation_cancelled":
+            return Strings.assistantConsolidationCancelled;
         }
         return "";
     }

@@ -63,6 +63,12 @@ Singleton {
     readonly property string assistantMismatch: "actualizá el asistente"
     readonly property string assistantMeta: "%1 · primer token %2"
     readonly property string assistantWithoutMemory: "respondiendo sin memoria"
+    // "/consolidate"; assistantConsolidated: %1 = promoted, %2 = discarded.
+    readonly property string assistantConsolidating: "consolidando memorias…"
+    readonly property string assistantConsolidated: "%1 promovidas, %2 descartadas"
+    readonly property string assistantNothingToConsolidate: "nada para consolidar"
+    readonly property string assistantMemoryUnavailable: "memoria no disponible"
+    readonly property string assistantConsolidationCancelled: "consolidación cancelada"
     // Coding mode (qwen3.6); %1 = the service's reason, as it sends it.
     readonly property string assistantCodeMode: "modo código"
     readonly property string assistantLoadingQwen: "cargando qwen3.6"

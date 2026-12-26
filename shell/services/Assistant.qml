@@ -56,6 +56,10 @@ Singleton {
             root.mode = command;
             return;
         }
+        if (command === "consolidate") {
+            root.consolidate();
+            return;
+        }
         if (!root.canAsk || text.trim() === "")
             return;
         const id = "q" + root.nextId;
@@ -63,6 +67,18 @@ Singleton {
             type: "asked",
             id: id,
             text: text.trim()
+        });
+        root.send(root.asked);
+        root.nextId += 1;
+    }
+
+    // "/consolidate": run consolidation now; its questions and Esc work as a question's.
+    function consolidate(): void {
+        if (!root.canAsk)
+            return;
+        root.apply({
+            type: "consolidating",
+            id: "c" + root.nextId
         });
         root.send(root.asked);
         root.nextId += 1;
@@ -149,6 +165,17 @@ Singleton {
             const id = "q" + root.nextId;
             const resent = AssistantConfirm.confirmMessage(root.pending, id);
             root.pending = null;
+            // A consolidation shows as running again; send() waits for the socket.
+            if (resent.type === "consolidate") {
+                root.apply({
+                    type: "consolidating",
+                    id: id,
+                    request: resent
+                });
+                root.send(resent);
+                root.nextId += 1;
+                return;
+            }
             // The question now in flight: a next refusal re-sends it with these OKs.
             root.asked = resent;
             if (!socket.connected)
@@ -202,6 +229,9 @@ Singleton {
     function apply(event: var): void {
         if (event.type === "asked")
             root.asked = AssistantConversation.requestMessage(event.id, event.text, root.mode, false);
+        // A re-sent consolidation keeps the OKs given so far.
+        if (event.type === "consolidating")
+            root.asked = event.request ?? AssistantConversation.consolidateMessage(event.id);
         // A game, the battery or another client's model: ask before going on with the question.
         if (event.type === "error" && (event.code === "game_running" || event.code === "on_battery" || event.code === "foreign_model_loaded")) {
             root.pending = AssistantConfirm.reduceConfirm(root.pending, {
@@ -211,7 +241,10 @@ Singleton {
             });
         }
         root.view = AssistantState.reduce(root.view, event);
-        root.conversation = AssistantConversation.reduceConversation(root.conversation, event);
+        // A consolidation adds no messages, so its cancel drops none.
+        const consolidation = root.asked !== null && root.asked.type === "consolidate";
+        if (!(event.type === "cancelled" && consolidation))
+            root.conversation = AssistantConversation.reduceConversation(root.conversation, event);
         root.list = AssistantList.reduceList(root.list, event);
         root.turn = AssistantConversation.reduceTurn(root.turn, event);
         if (root.turn.clear) {

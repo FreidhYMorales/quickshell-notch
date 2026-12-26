@@ -23,6 +23,10 @@ const ASKABLE = [
   "too_long",
   "big_model_refused",
   "big_model_failed",
+  "consolidated",
+  "nothing_to_consolidate",
+  "memory_unavailable",
+  "consolidation_cancelled",
 ];
 
 export function canAskIn(status) {
@@ -48,6 +52,8 @@ const ERROR_STATUS = {
   foreign_model_loaded: "evict",
   game_running: "game",
   on_battery: "battery",
+  nothing_to_consolidate: "nothing_to_consolidate",
+  memory_unavailable: "memory_unavailable",
 };
 
 export function reduce(view, event) {
@@ -64,8 +70,23 @@ export function reduce(view, event) {
     });
   }
   if (event.type === "state") return withChanges(view, { status: event.state });
-  // A cancelled question leaves nothing shown; the next one can be asked.
-  if (event.type === "cancelled") return initialView();
+  // "/consolidate" was sent (a local event); consolidated ends it with its counts.
+  if (event.type === "consolidating") {
+    return withChanges(initialView(), { status: "consolidating" });
+  }
+  if (event.type === "consolidated") {
+    return withChanges(view, {
+      status: "consolidated",
+      promoted: event.promoted,
+      discarded: event.discarded,
+    });
+  }
+  // A cancelled question leaves nothing shown; a cancelled consolidation says so.
+  // The next question can be asked either way.
+  if (event.type === "cancelled") {
+    if (view.status !== "consolidating") return initialView();
+    return withChanges(initialView(), { status: "consolidation_cancelled" });
+  }
   // A new conversation clears the answer; starting, down or mismatch stay shown.
   if (event.type === "new_conversation") {
     const status = view.status === "done" ? "idle" : view.status;
