@@ -82,7 +82,7 @@ function turnOf(inFlight, id, newPending, clear) {
 }
 
 export function reduceTurn(turn, event) {
-  if (event.type === "asked") {
+  if (event.type === "asked" || event.type === "consolidating") {
     return turnOf(true, event.id ?? null, turn.newPending, false);
   }
   if (event.type === "new_requested") {

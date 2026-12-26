@@ -26,6 +26,7 @@ const ASKABLE = [
   "consolidated",
   "nothing_to_consolidate",
   "memory_unavailable",
+  "consolidation_cancelled",
 ];
 
 export function canAskIn(status) {
@@ -80,8 +81,12 @@ export function reduce(view, event) {
       discarded: event.discarded,
     });
   }
-  // A cancelled question leaves nothing shown; the next one can be asked.
-  if (event.type === "cancelled") return initialView();
+  // A cancelled question leaves nothing shown; a cancelled consolidation says so.
+  // The next question can be asked either way.
+  if (event.type === "cancelled") {
+    if (view.status !== "consolidating") return initialView();
+    return withChanges(initialView(), { status: "consolidation_cancelled" });
+  }
   // A new conversation clears the answer; starting, down or mismatch stay shown.
   if (event.type === "new_conversation") {
     const status = view.status === "done" ? "idle" : view.status;
