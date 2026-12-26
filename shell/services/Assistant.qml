@@ -241,6 +241,9 @@ Singleton {
     function apply(event: var): void {
         if (event.type === "digest")
             root.digest = event.runs;
+        // A question closes the digest: its answer shows in the digest's place.
+        if (event.type === "asked")
+            root.digest = null;
         if (event.type === "asked")
             root.asked = AssistantConversation.requestMessage(event.id, event.text, root.mode, false);
         // A re-sent consolidation keeps the OKs given so far.
