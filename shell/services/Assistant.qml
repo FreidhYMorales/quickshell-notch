@@ -241,7 +241,10 @@ Singleton {
             });
         }
         root.view = AssistantState.reduce(root.view, event);
-        root.conversation = AssistantConversation.reduceConversation(root.conversation, event);
+        // A consolidation adds no messages, so its cancel drops none.
+        const consolidation = root.asked !== null && root.asked.type === "consolidate";
+        if (!(event.type === "cancelled" && consolidation))
+            root.conversation = AssistantConversation.reduceConversation(root.conversation, event);
         root.list = AssistantList.reduceList(root.list, event);
         root.turn = AssistantConversation.reduceTurn(root.turn, event);
         if (root.turn.clear) {
