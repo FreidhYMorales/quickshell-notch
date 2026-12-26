@@ -89,10 +89,12 @@ export function reduceTurn(turn, event) {
     if (turn.inFlight) return turnOf(true, turn.id, true, false);
     return turnOf(false, null, false, true);
   }
-  // An answer ends with done, a cancel, an error or a lost connection.
+  // An answer ends with done, a cancel, an error or a lost connection; a
+  // consolidation also with consolidated.
   if (
     event.type === "done" || event.type === "cancelled" ||
-    event.type === "error" || event.type === "disconnected"
+    event.type === "error" || event.type === "disconnected" ||
+    event.type === "consolidated"
   ) {
     return turnOf(false, null, false, turn.newPending);
   }
