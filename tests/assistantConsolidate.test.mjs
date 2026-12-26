@@ -4,8 +4,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  cancelMessage,
   commandFor,
   consolidateMessage,
+  initialTurn,
+  reduceTurn,
 } from "../shell/logic/assistantConversation.mjs";
 import {
   canAskIn,
@@ -53,3 +56,19 @@ for (
     assert.equal(canAskIn(ended.status), true); // the next question goes at once
   });
 }
+
+test("Esc while consolidating cancels it, and the view says it was cancelled", () => {
+  const running = { type: "consolidating", id: "r1" };
+  const turn = reduceTurn(initialTurn(), running);
+  assert.deepEqual(cancelMessage(turn), fixture("cancel.json"));
+  const view = reduce(
+    reduce(initialView(), running),
+    fixture("cancelled.json"),
+  );
+  assert.equal(view.status, "consolidation_cancelled");
+  assert.equal(canAskIn(view.status), true);
+  assert.equal(
+    cancelMessage(reduceTurn(turn, fixture("cancelled.json"))),
+    null,
+  );
+});
