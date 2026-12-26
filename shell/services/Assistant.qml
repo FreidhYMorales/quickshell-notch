@@ -9,6 +9,7 @@ import "../logic/assistantState.mjs" as AssistantState
 import "../logic/assistantConversation.mjs" as AssistantConversation
 import "../logic/assistantList.mjs" as AssistantList
 import "../logic/assistantConfirm.mjs" as AssistantConfirm
+import "../logic/assistantDigest.mjs" as AssistantDigest
 
 // The one client of the npu-assistant service (protocol v4): keeps its Unix
 // socket connected, sends questions and reduces the service's messages to
@@ -34,6 +35,8 @@ Singleton {
     property var turn: AssistantConversation.initialTurn()
     property var list: AssistantList.initialList()
     property var pending: null
+    // The digest's runs while it is open (newest first), null when closed.
+    property var digest: null
     // The last question sent, as sent: a refusal that asks first re-sends it.
     property var asked: null
     property int nextId: 1
@@ -58,6 +61,10 @@ Singleton {
         }
         if (command === "consolidate") {
             root.consolidate();
+            return;
+        }
+        if (command === "digest") {
+            root.send(AssistantDigest.digestRequest());
             return;
         }
         if (!root.canAsk || text.trim() === "")
@@ -226,7 +233,17 @@ Singleton {
         root.send(root.presence);
     }
 
+    // Esc on the open digest closes it.
+    function closeDigest(): void {
+        root.digest = null;
+    }
+
     function apply(event: var): void {
+        if (event.type === "digest")
+            root.digest = event.runs;
+        // A question closes the digest: its answer shows in the digest's place.
+        if (event.type === "asked")
+            root.digest = null;
         if (event.type === "asked")
             root.asked = AssistantConversation.requestMessage(event.id, event.text, root.mode, false);
         // A re-sent consolidation keeps the OKs given so far.
