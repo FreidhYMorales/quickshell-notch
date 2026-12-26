@@ -33,13 +33,13 @@ const EXPECTED_STATUS = {
   "cancel.json": "idle",
   "cancelled.json": "idle",
   "clear_history.json": "idle",
-  // Consolidation and the digest are shown by later stories: nothing changes yet.
+  // The digest is shown by a later story (59): nothing changes yet.
   "consolidate.json": "idle",
   "consolidate-evict-battery-ok.json": "idle",
-  "consolidated.json": "idle",
+  "consolidated.json": "consolidated",
   "digest.json": "idle",
-  "error-memory-unavailable.json": "idle",
-  "error-nothing-to-consolidate.json": "idle",
+  "error-memory-unavailable.json": "memory_unavailable",
+  "error-nothing-to-consolidate.json": "nothing_to_consolidate",
   "get_digest.json": "idle",
   "conversations.json": "idle",
   "delete_conversation.json": "idle",
