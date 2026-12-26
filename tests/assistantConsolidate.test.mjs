@@ -11,6 +11,10 @@ import {
   reduceTurn,
 } from "../shell/logic/assistantConversation.mjs";
 import {
+  confirmMessage,
+  reduceConfirm,
+} from "../shell/logic/assistantConfirm.mjs";
+import {
   canAskIn,
   initialView,
   reduce,
@@ -72,3 +76,26 @@ test("Esc while consolidating cancels it, and the view says it was cancelled", (
     null,
   );
 });
+
+for (
+  const [name, file, evict, batteryOk] of [
+    ["on battery", "error-on-battery.json", false, true],
+    ["another client's model", "error-foreign-model-loaded.json", true, false],
+  ]
+) {
+  test(`asked first (${name}), Enter consolidates with that OK and Esc runs nothing`, () => {
+    const pending = reduceConfirm(null, {
+      type: "refused",
+      error: fixture(file),
+      request: consolidateMessage("c1"),
+    });
+    assert.deepEqual(
+      confirmMessage(pending, "c2"),
+      consolidateMessage("c2", evict, batteryOk),
+    );
+    assert.equal(
+      confirmMessage(reduceConfirm(pending, { type: "cancel" }), "c2"),
+      null,
+    );
+  });
+}
