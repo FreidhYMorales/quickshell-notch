@@ -10,6 +10,7 @@ const COMMANDS = {
   "/code": "code",
   "/npu": "npu",
   "/consolidate": "consolidate",
+  "/digest": "digest",
 };
 
 export function commandFor(text) {
