@@ -171,7 +171,11 @@ ShellRoot {
                 return root.fail("rows are " + JSON.stringify(rows));
             if (root.shown(root.target.content, "assistant-message", []).length !== 0)
                 return root.fail("the conversation shows beside the digest");
-            root.assistant.service.ask("qué hora es");
+            root.assistant.service.apply({
+                "type": "asked",
+                "id": "q2",
+                "text": "qué hora es"
+            });
             closed.start();
         }
     }
