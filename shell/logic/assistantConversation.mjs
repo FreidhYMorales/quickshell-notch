@@ -9,6 +9,7 @@ const COMMANDS = {
   "/clear": "clear",
   "/code": "code",
   "/npu": "npu",
+  "/consolidate": "consolidate",
 };
 
 export function commandFor(text) {
@@ -34,6 +35,12 @@ export function requestMessage(
     anyway: anyway,
     battery_ok: battery_ok,
   };
+}
+
+// "Run consolidation now" (protocol v14): evict and battery_ok are the owner's
+// OKs to the service's questions, as on a coding-mode request.
+export function consolidateMessage(id, evict = false, battery_ok = false) {
+  return { type: "consolidate", id: id, evict: evict, battery_ok: battery_ok };
 }
 
 export function reduceConversation(messages, event) {
