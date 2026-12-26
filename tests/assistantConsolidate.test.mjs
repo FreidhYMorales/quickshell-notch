@@ -7,6 +7,11 @@ import {
   commandFor,
   consolidateMessage,
 } from "../shell/logic/assistantConversation.mjs";
+import {
+  canAskIn,
+  initialView,
+  reduce,
+} from "../shell/logic/assistantState.mjs";
 
 const DIR = new URL("./fixtures/assistant-contract/", import.meta.url);
 
@@ -23,3 +28,28 @@ test("/consolidate is a command, and its message is the service's consolidate", 
     fixture("consolidate-evict-battery-ok.json"),
   );
 });
+
+for (
+  const [name, file, expected] of [
+    ["promoted and discarded", "consolidated.json", {
+      status: "consolidated",
+      promoted: 3,
+      discarded: 12,
+    }],
+    ["nothing to consolidate", "error-nothing-to-consolidate.json", {
+      status: "nothing_to_consolidate",
+    }],
+    ["memory unavailable", "error-memory-unavailable.json", {
+      status: "memory_unavailable",
+    }],
+  ]
+) {
+  test(`asking shows consolidation running, then its end: ${name}`, () => {
+    const running = reduce(initialView(), { type: "consolidating", id: "c1" });
+    assert.equal(running.status, "consolidating");
+    assert.equal(canAskIn(running.status), false);
+    const ended = reduce(running, fixture(file));
+    for (const key in expected) assert.equal(ended[key], expected[key]);
+    assert.equal(canAskIn(ended.status), true); // the next question goes at once
+  });
+}
